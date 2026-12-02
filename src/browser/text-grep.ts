@@ -1,10 +1,12 @@
+import { escapeRegExp } from './url-pattern';
+
 /**
  * `browser text --grep`, grep-style, since a harness allowing only `browser` asks before
  * a pipe. Case-insensitive regex, or literal text if it fails to compile or match.
  */
 export function grepText(text: string, pattern: string, context = 2, cutLongLines = true): { lines: string[]; matched: number } {
   const all = text.split('\n');
-  const literal = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  const literal = new RegExp(escapeRegExp(pattern), 'i');
   let regex = literal;
   try {
     regex = new RegExp(pattern, 'i');

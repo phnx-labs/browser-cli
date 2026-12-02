@@ -135,6 +135,7 @@ import {
 import { selectChromiumTab } from './drivers/chromium-mac.js';
 import { discoverArcProfiles } from './arc-discovery.js';
 import { resolveEditorWsUrl } from './editor-discovery.js';
+import { urlMatcher } from './url-pattern';
 
 export type UploadMode = 'auto' | 'input' | 'drop' | 'chooser';
 
@@ -3651,14 +3652,12 @@ export class BrowserService {
     const timeout = options.timeout ?? 30000;
     const maxChars = options.maxChars ?? 200000;
     const start = Date.now();
-    const pattern = urlPattern.includes('*')
-      ? new RegExp(urlPattern.replace(/\*/g, '.*'), 'i')
-      : null;
+    const matches = urlMatcher(urlPattern);
 
     while (Date.now() - start < timeout) {
       const requests = this.networkRequests.get(taskId) || [];
       const match = requests.find((r) =>
-        pattern ? pattern.test(r.url) : r.url.includes(urlPattern)
+        matches(r.url)
       );
 
       if (match && match.status) {
@@ -3706,9 +3705,9 @@ export class BrowserService {
       : type === 'url' ? 'location.href'
       : type === 'function' ? `!!(${text})`
       : 'document.readyState';
-    const pattern = type === 'url' && text.includes('*') ? new RegExp(text.replace(/\*/g, '.*'), 'i') : null;
+    const urlMatches = urlMatcher(text);
     const met = (result: unknown): boolean => {
-      if (type === 'url') return pattern ? pattern.test(String(result)) : String(result).includes(text);
+      if (type === 'url') return urlMatches(String(result));
       if (type === 'load') return text === 'domcontentloaded' ? result !== 'loading' : result === 'complete';
       return result === true;
     };

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.20
+
+- `browser wait --url` and `browser network body` read `*` as the only special character in a URL pattern. Before, a pattern with `*` became a regular expression with every other character live: `*/v1/(beta*` failed with `Invalid regular expression: missing )`, the `?` in `*/search?q=1*` made the `h` before it optional, and each `.` in `*example.com*` matched any character. Everything but `*` now means itself, still in any case; a pattern without `*` still matches text the URL contains.
+
 ## 0.2.19
 
 - The README, the benchmark page and its charts report the 2026-11-27 run: browser-cli 0.2.18 against each other tool's latest release (Browser Use 1.0.9, browser-harness 0.1.15, agent-browser 0.45.0). browser-cli took 13.9 s and $0.056 per task with 82k tokens, against 17.8 s and $0.061 for Browser Use; every run's record is in `bench/results/2026-11-27/`, and the morning's 0.2.17 pass, which led to the `--grep` change in 0.2.18, is in `bench/results/2026-11-27-0.2.17/`. No change to the CLI itself.

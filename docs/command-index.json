@@ -3691,7 +3691,7 @@
         },
         {
           "flags": "--url <pattern>",
-          "description": "Wait for URL to match pattern",
+          "description": "Wait for the URL to contain text, or to match a pattern where * is any text",
           "long": "--url",
           "required": true,
           "optional": false,

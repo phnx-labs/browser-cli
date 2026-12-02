@@ -2,7 +2,7 @@
 
 ## 0.2.20
 
-- `browser wait --url` and `browser network body` read `*` as the only special character in a URL pattern. Before, a pattern with `*` became a regular expression with every other character live: `*/v1/(beta*` failed with `Invalid regular expression: missing )`, the `?` in `*/search?q=1*` made the `h` before it optional, and each `.` in `*example.com*` matched any character. Everything but `*` now means itself, still in any case; a pattern without `*` still matches text the URL contains.
+- `browser wait --url` and `browser responsebody` read `*` as the only special character in a URL pattern. Before, a pattern with `*` became a regular expression with every other character live: `*/v1/(beta*` failed with `Invalid regular expression: missing )`, the `?` in `*/search?q=1*` made the `h` before it optional, and each `.` in `*example.com*` matched any character. Everything but `*` now means itself, still in any case; a pattern without `*` still matches text the URL contains.
 
 ## 0.2.19
 

@@ -3740,7 +3740,7 @@ function registerTaskCommands(browser: Command): void {
     .option('-t, --tab <tabId>', 'Tab ID (defaults to current)')
     .option('--time <ms>', 'Wait for milliseconds', intOption)
     .option('--selector <css>', 'Wait for CSS selector to appear')
-    .option('--url <pattern>', 'Wait for URL to match pattern')
+    .option('--url <pattern>', 'Wait for the URL to contain text, or to match a pattern where * is any text')
     .option('--fn <js>', 'Wait for JS expression to return truthy')
     .option('--state <state>', 'Wait for load state (domcontentloaded, load, networkidle)')
     .option('--timeout <ms>', 'Timeout in milliseconds', intOption)

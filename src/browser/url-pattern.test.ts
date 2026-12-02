@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { urlMatcher } from './url-pattern';
+import { urlMatcher } from './url-pattern.js';
 
 describe('urlMatcher', () => {
   test('without * it matches text the URL contains', () => {
@@ -17,7 +17,6 @@ describe('urlMatcher', () => {
     expect(host('https://EXAMPLE.com/a.b/c')).toBe(true);
     expect(host('https://exampleXcom/aXb')).toBe(false);
 
-    // a lone ( used to throw "missing )"; ? made the h before it optional
     expect(urlMatcher('*/v1/(beta*')('https://api.test/v1/(beta)/items')).toBe(true);
     expect(urlMatcher('*/search?q=1*')('https://shop.test/searcq=1')).toBe(false);
   });

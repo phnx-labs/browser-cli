@@ -135,7 +135,7 @@ import {
 import { selectChromiumTab } from './drivers/chromium-mac.js';
 import { discoverArcProfiles } from './arc-discovery.js';
 import { resolveEditorWsUrl } from './editor-discovery.js';
-import { urlMatcher } from './url-pattern';
+import { urlMatcher } from './url-pattern.js';
 
 export type UploadMode = 'auto' | 'input' | 'drop' | 'chooser';
 
@@ -3705,9 +3705,9 @@ export class BrowserService {
       : type === 'url' ? 'location.href'
       : type === 'function' ? `!!(${text})`
       : 'document.readyState';
-    const urlMatches = urlMatcher(text);
+    const urlMatches = type === 'url' ? urlMatcher(text) : null;
     const met = (result: unknown): boolean => {
-      if (type === 'url') return urlMatches(String(result));
+      if (urlMatches) return urlMatches(String(result));
       if (type === 'load') return text === 'domcontentloaded' ? result !== 'loading' : result === 'complete';
       return result === true;
     };

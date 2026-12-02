@@ -1,4 +1,4 @@
-import { escapeRegExp } from './url-pattern';
+import { escapeRegExp } from './url-pattern.js';
 
 /**
  * `browser text --grep`, grep-style, since a harness allowing only `browser` asks before

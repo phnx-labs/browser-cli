@@ -6,6 +6,7 @@ import { getProfileRuntimeDir } from './profiles.js';
 import { CDPClient, discoverBrowserWsUrl, type BrowserDiscovery } from './cdp.js';
 import { readAndResolveBundleEnv, bundleExists } from '../runtime/secrets.js';
 import { writeProfileRuntime, readProfileRuntime } from './runtime-state.js';
+import { chromiumStoreDir } from './chromium-discovery.js';
 import type { ChromeOptions } from './types.js';
 import type { Readable, Writable } from 'stream';
 
@@ -26,6 +27,7 @@ const BROWSER_PATHS: Record<string, Record<BrowserType, string[]>> = {
       '/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary',
     ],
     comet: ['/Applications/Comet.app/Contents/MacOS/Comet'],
+    dia: ['/Applications/Dia.app/Contents/MacOS/Dia'],
     chromium: ['/Applications/Chromium.app/Contents/MacOS/Chromium'],
     brave: ['/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'],
     edge: ['/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'],
@@ -40,10 +42,10 @@ const BROWSER_PATHS: Record<string, Record<BrowserType, string[]>> = {
   linux: {
     chrome: ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'],
     comet: [],
+    dia: [],
     chromium: ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium'],
     brave: ['/usr/bin/brave-browser', '/usr/bin/brave'],
     edge: ['/usr/bin/microsoft-edge'],
-    // Arc has no Linux build (macOS + Windows only).
     arc: [],
     // `/usr/bin/firefox` on Ubuntu is the snap wrapper script: it execs the snap
     // in place, so the pid survives and `--remote-debugging-port` works through
@@ -63,6 +65,7 @@ const BROWSER_PATHS: Record<string, Record<BrowserType, string[]>> = {
       `${WIN_PROGRAMFILES_X86}\\Perplexity\\Comet\\Application\\comet.exe`,
       `${WIN_LOCALAPPDATA}\\Perplexity\\Comet\\Application\\comet.exe`,
     ],
+    dia: [],
     chromium: [
       `${WIN_LOCALAPPDATA}\\Chromium\\Application\\chrome.exe`,
     ],
@@ -190,13 +193,35 @@ export function findBrowserPath(browserType: BrowserType, customBinary?: string)
   }
   if (onPath) return resolveBrowserBinary(onPath);
 
-  if (browserType === 'comet' && platform === 'linux') {
-    throw new Error('Browser "comet" is not available on Linux (Comet ships macOS and Windows builds only). Use chrome, chromium, brave, or edge on this platform.');
-  }
-  if (browserType === 'arc' && platform === 'linux') {
-    throw new Error('Browser "arc" is not available on Linux (Arc ships macOS and Windows builds only). Use chrome, chromium, brave, or edge on this platform.');
+  const shipsOn = BROWSER_PLATFORMS[browserType];
+  if (shipsOn && !shipsOn.includes(platform)) {
+    const fallback = platform === 'linux' ? 'chrome, chromium, brave, or edge' : 'chrome, brave, or edge';
+    throw new Error(`Browser "${browserType}" is not available on ${PLATFORM_NAMES[platform] ?? platform} (${macAppName(browserType)} ships ${shipsOn.map((name) => PLATFORM_NAMES[name]).join(' and ')} builds only). Use ${fallback} on this platform.`);
   }
   throw new Error(`Browser "${browserType}" not found. Install it first.`);
+}
+
+const PLATFORM_NAMES: Record<string, string> = { darwin: 'macOS', linux: 'Linux', win32: 'Windows' };
+
+const BROWSER_PLATFORMS: Partial<Record<BrowserType, string[]>> = {
+  comet: ['darwin', 'win32'],
+  arc: ['darwin', 'win32'],
+  dia: ['darwin'],
+};
+
+const MAC_APP_NAMES: Partial<Record<BrowserType, string>> = {
+  chrome: 'Google Chrome',
+  comet: 'Comet',
+  dia: 'Dia',
+  chromium: 'Chromium',
+  brave: 'Brave Browser',
+  edge: 'Microsoft Edge',
+  arc: 'Arc',
+  firefox: 'Firefox',
+};
+
+export function macAppName(browserType: BrowserType): string {
+  return MAC_APP_NAMES[browserType] ?? browserType;
 }
 
 // Chromium-family auto-pick order for "no --profile", most likely installed first.
@@ -206,7 +231,7 @@ const DEFAULT_BROWSER_PRIORITY: Record<string, BrowserType[]> = {
   // macOS: Chrome leads (>70% of dev machines), then the rest of the family.
   // Arc is last: it's in maintenance mode and needs a blank tab to drive, so it
   // shouldn't win auto-pick over a mainstream browser.
-  darwin: ['chrome', 'brave', 'edge', 'chromium', 'comet', 'arc'],
+  darwin: ['chrome', 'brave', 'edge', 'chromium', 'comet', 'dia', 'arc'],
   // Linux: Chrome/Chromium first (apt/snap), then Brave/Edge if present.
   linux: ['chrome', 'chromium', 'brave', 'edge'],
   // Windows: Edge is preinstalled on every supported build, so it's the
@@ -266,9 +291,10 @@ export function storeOccupant(userDataDir: string): { pid: number } | null {
  * reads `--user-data-dir` off the process, so the owner's normal launch can't be verified.
  */
 export function storeRelaunchCommand(browserType: BrowserType, port: number, userDataDir: string, profileDirectory?: string): string {
-  const app = browserType === 'comet' ? 'Comet' : browserType;
-  const profileFlag = profileDirectory ? ` --profile-directory=${profileDirectory}` : '';
-  return `open -a ${app} --args --remote-debugging-port=${port} --user-data-dir=${userDataDir}${profileFlag}`;
+  const quote = (value: string) => (/[^\w@%+=:,./-]/.test(value) ? `'${value.replace(/'/g, `'\\''`)}'` : value);
+  const args = [`--remote-debugging-port=${port}`, `--user-data-dir=${userDataDir}`];
+  if (profileDirectory) args.push(`--profile-directory=${profileDirectory}`);
+  return ['open', '-a', macAppName(browserType), '--args', ...args].map(quote).join(' ');
 }
 
 /**
@@ -328,12 +354,14 @@ export async function launchBrowser(
     // real browsers, not Electron apps) the session-cookie persistence pin.
     // Electron apps manage their own storage and don't read Chromium's
     // `session.*` prefs, so they get the name stamp only.
-    ensureProfilePreferences(userDataDir, profileName, !isElectron);
+    ensureProfilePreferences(chromiumStoreDir(browserType, userDataDir), profileName, !isElectron);
   }
   // The owner's store is attached over a TCP port rather than the daemon's
   // private pipe: the instance outlives any one daemon and must stay reachable
   // (and verifiable by the ownership guard) after a daemon restart.
-  const transport: 'pipe' | 'port' = ownerStore ? 'port' : 'pipe';
+  // Dia quits without the login Keychain, which an ssh-started process cannot read; `open` passes no pipe.
+  const launchServices = launchesThroughLaunchServices(browserType, process.platform);
+  const transport: 'pipe' | 'port' = ownerStore || launchServices ? 'port' : 'pipe';
 
   // A direct spawn with a fresh --user-data-dir runs apart from the user's browser (Chromium's
   // SingletonLock is per dir), but on macOS it gets its own Dock tile, so an attach-only
@@ -375,16 +403,19 @@ export async function launchBrowser(
   // (launch proceeds without them), never a Touch ID prompt. See resolveProfileSecretsEnv.
   const env: NodeJS.ProcessEnv = { ...process.env, ...(await resolveProfileSecretsEnv(secrets)) };
 
-  const child = spawn(browserPath, args, {
-    detached: true,
-    stdio: transport === 'pipe' ? ['ignore', 'pipe', 'pipe', 'pipe', 'pipe'] : ['ignore', 'pipe', 'pipe'],
-    env,
-  });
+  const child = launchServices
+    ? // `open` hands its environment to the app, keeping secrets off argv.
+      spawn('open', launchServicesArgs(browserPath, args), { stdio: ['ignore', 'pipe', 'pipe'], env })
+    : spawn(browserPath, args, {
+        detached: true,
+        stdio: transport === 'pipe' ? ['ignore', 'pipe', 'pipe', 'pipe', 'pipe'] : ['ignore', 'pipe', 'pipe'],
+        env,
+      });
   child.unref();
   child.stdout?.resume();
-  const launchExit = watchLaunchExit(child, browserType);
+  const launchExit = watchLaunchExit(child, browserType, launchServices);
 
-  const pid = child.pid!;
+  let pid = child.pid!;
   const cdp = new CDPClient();
   try {
     if (transport === 'pipe') {
@@ -403,6 +434,11 @@ export async function launchBrowser(
         profileDirectory: options.profileDirectory,
       });
       await cdp.connect(wsUrl);
+      if (launchServices) {
+        const occupant = getPortOccupant(port);
+        if (!occupant) throw new Error(`${browserDisplayName(browserType)} answered on port ${port} but its process could not be found`);
+        pid = occupant.pid;
+      }
     }
   } catch (error) {
     cdp.close();
@@ -481,7 +517,17 @@ function delay(ms: number): Promise<undefined> {
  * Keeps a just-spawned browser's early stderr so a death before CDP answers is reported in its
  * own words. `exited` settles once the process exits and stderr drains or 500 ms pass.
  */
-function watchLaunchExit(child: ChildProcess, browserType: BrowserType): { exited: Promise<Error>; stopCapture: () => void } {
+export function launchesThroughLaunchServices(browserType: BrowserType, platform: NodeJS.Platform): boolean {
+  return platform === 'darwin' && browserType === 'dia';
+}
+
+export function launchServicesArgs(browserPath: string, args: string[]): string[] {
+  const bundle = browserPath.slice(0, browserPath.indexOf('.app/') + '.app'.length);
+  if (!bundle.endsWith('.app')) throw new Error(`Not inside a macOS app bundle: ${browserPath}`);
+  return ['-n', '-g', '-a', bundle, '--args', ...args];
+}
+
+function watchLaunchExit(child: ChildProcess, browserType: BrowserType, launcher = false): { exited: Promise<Error>; stopCapture: () => void } {
   let head = '';
   const capture = (chunk: Buffer) => {
     if (head.length < 16_384) head += chunk.toString();
@@ -489,6 +535,7 @@ function watchLaunchExit(child: ChildProcess, browserType: BrowserType): { exite
   child.stderr?.on('data', capture);
   const exited = new Promise<Error>((resolve) => {
     child.once('exit', (code, signal) => {
+      if (launcher && code === 0) return;
       const status = code !== null ? `code ${code}` : `signal ${signal}`;
       const stderr = child.stderr;
       const drained = new Promise<void>((done) => {

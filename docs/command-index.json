@@ -973,7 +973,7 @@
           "options": [
             {
               "flags": "-b, --browser <type>",
-              "description": "Browser type: chrome, comet, chromium, brave, edge, arc, custom",
+              "description": "Browser type: chrome, comet, dia, chromium, brave, edge, arc, custom",
               "short": "-b",
               "long": "--browser",
               "required": true,

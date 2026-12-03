@@ -264,13 +264,9 @@ export function verifyBrowserIdentity(
   const matches: Record<string, string[]> = {
     chrome: ['chrome', 'google-chrome', 'headlesschrome'],
     chromium: ['chromium', 'headlesschrome', 'chrome'],
-    // Comet reports itself as plain "Chrome/<version>" in /json/version — it
-    // doesn't override the Chromium branding. Accept chrome here so attaching
-    // to a Comet instance doesn't trip a false "identity mismatch".
+    // Comet, Dia and Arc report plain "Chrome/<version>" in /json/version (Arc 1.15x: "Chrome/151", Dia 1.48: "Chrome/158").
     comet: ['comet', 'chrome'],
-    // Arc reports itself as plain "Chrome/<version>" in /json/version (verified
-    // live: Arc 1.15x → "Chrome/151"), so accept chrome to avoid a false
-    // identity mismatch when attaching to a real Arc.
+    dia: ['dia', 'chrome'],
     arc: ['arc', 'chrome'],
     brave: ['brave', 'brave-browser', 'chrome'],
     // Windows/Chromium Edge reports its /json/version "Browser" field as

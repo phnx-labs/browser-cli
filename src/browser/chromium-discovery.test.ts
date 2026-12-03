@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
+import * as os from 'node:os';
 import * as path from 'node:path';
-import { discoverChromiumProfilesAt, chromiumUserDataDir } from './chromium-discovery.js';
+import { discoverChromiumProfilesAt, chromiumStoreDir, chromiumUserDataDir } from './chromium-discovery.js';
 
 const testdata = path.join(import.meta.dirname, 'testdata', 'comet');
 
@@ -40,6 +41,34 @@ describe('discoverChromiumProfilesAt', () => {
     } finally {
       if (previous === undefined) delete process.env.AGENTS_COMET_DIR;
       else process.env.AGENTS_COMET_DIR = previous;
+    }
+  });
+});
+
+describe('Dia native profiles', () => {
+  it('reads Local State from User Data and pins each profile to the root Dia takes as --user-data-dir', () => {
+    const root = path.join(import.meta.dirname, 'testdata', 'dia');
+    const result = discoverChromiumProfilesAt('dia', root);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.profiles).toEqual([
+      { browser: 'dia', name: 'dia-personal', userDataDir: root, profileDirectory: 'Default', displayName: 'Personal' },
+      { browser: 'dia', name: 'dia-work', userDataDir: root, profileDirectory: 'Profile 1', displayName: 'Work' },
+    ]);
+    expect(chromiumStoreDir('dia', root)).toBe(path.join(root, 'User Data'));
+    expect(chromiumStoreDir('comet', root)).toBe(root);
+  });
+
+  it('finds Dia under Application Support on macOS and nowhere else', () => {
+    const previous = process.env.AGENTS_DIA_DIR;
+    delete process.env.AGENTS_DIA_DIR;
+    try {
+      const expected = process.platform === 'darwin'
+        ? path.join(os.homedir(), 'Library', 'Application Support', 'Dia')
+        : undefined;
+      expect(chromiumUserDataDir('dia')).toBe(expected);
+    } finally {
+      if (previous !== undefined) process.env.AGENTS_DIA_DIR = previous;
     }
   });
 });

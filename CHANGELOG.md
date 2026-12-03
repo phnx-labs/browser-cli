@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Dia is a supported browser (`--browser dia`, macOS). Each Dia profile shows up in `browser profiles list` as `dia-<name>`, pinned to Dia's own store, and is driven over CDP like Chrome and Comet: start, text, refs, evaluate, click, type, navigate and screenshot, locally and through an `ssh://` endpoint. Dia is started through LaunchServices (`open -n -g -a Dia.app`) because it quits ("Dia needs to close") when started from an ssh session, which cannot read the login Keychain. The profile's secrets reach it through `open`'s environment, never its arguments. Dia's store sits in the `User Data` folder under the directory `--user-data-dir` names, and lock, cookie and `Local State` reads follow it (`chromiumStoreDir`).
+- An `ssh://` profile no longer starts a second remote browser when one already serves its port. Every connect used to launch another on a fresh `/tmp/agents-browser-<port>` store, which stayed open beside the browser it then attached to.
+- The relaunch command printed by attach-only and store-in-use errors names the macOS app (`open -a 'Google Chrome'`, `open -a 'Brave Browser'`) and quotes paths with spaces, so it can be pasted as printed. It used to print `open -a chrome` and leave `Application Support` unquoted.
+
 ## 0.2.20
 
 - `browser wait --url` and `browser responsebody` read `*` as the only special character in a URL pattern. Before, a pattern with `*` became a regular expression with every other character live: `*/v1/(beta*` failed with `Invalid regular expression: missing )`, the `?` in `*/search?q=1*` made the `h` before it optional, and each `.` in `*example.com*` matched any character. Everything but `*` now means itself, still in any case; a pattern without `*` still matches text the URL contains.

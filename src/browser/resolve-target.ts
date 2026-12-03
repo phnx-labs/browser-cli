@@ -150,7 +150,7 @@ export function undeclaredProfileError(name: string): Error {
       ...(similarLines.length > 0
         ? ['Similar names:', ...similarLines]
         : ['No device declares a similar name.']),
-      `Create it on the machine that hosts the browser: browser profiles create ${name} --browser <chrome|comet|chromium|brave|edge|arc|custom>`,
+      `Create it on the machine that hosts the browser: browser profiles create ${name} --browser <chrome|comet|dia|chromium|brave|edge|arc|custom>`,
       `Or, if it is a leftover central profile, claim it: browser profiles claim ${name}`,
     ),
   );

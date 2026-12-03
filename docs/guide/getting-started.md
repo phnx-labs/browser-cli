@@ -25,7 +25,7 @@ browser done
 
 Supported browsers:
 
-- Chrome, Brave, Edge, Chromium and Comet over the Chrome DevTools Protocol
+- Chrome, Brave, Edge, Chromium, Comet and Dia (macOS) over the Chrome DevTools Protocol
 - Firefox 129 and newer over WebDriver BiDi
 - Arc on macOS, through Apple Events; a task opens in an Arc window of its own
 

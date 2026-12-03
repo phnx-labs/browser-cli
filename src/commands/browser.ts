@@ -39,7 +39,8 @@ import {
 } from '../browser/login-detection.js';
 import { parseSecretRef, secretSite } from '../browser/secret-ref.js';
 import { readAndResolveBundleEnv, bundleExists, readBundle } from '../runtime/secrets.js';
-import { findBrowserPath, getPortOccupant, getProcessUserDataDir, isLauncherScript, listInstalledBrowsers } from '../browser/chrome.js';
+import { findBrowserPath, getPortOccupant, getProcessUserDataDir, isLauncherScript, listInstalledBrowsers, macAppName, storeRelaunchCommand } from '../browser/chrome.js';
+import { chromiumStoreDir } from '../browser/chromium-discovery.js';
 import {
   listProfileCacheDirs,
   removeProfileCache,
@@ -515,7 +516,7 @@ export function registerBrowserCommand(program: Command): void {
       The skill wraps profile selection, snapshotting, and tunneling.
 
       Browser support: Chromium-family over the Chrome DevTools Protocol (Chrome,
-      Comet, Chromium, Brave, Edge), Arc natively (one profile per Space), and
+      Comet, Dia, Chromium, Brave, Edge), Arc natively (one profile per Space), and
       Firefox over WebDriver BiDi (one profile per profiles.ini entry; Firefox 129+
       dropped CDP). Safari is not supported. On Windows, Edge is the default
       because it's preinstalled. On macOS and Linux, Chrome is preferred when
@@ -873,7 +874,7 @@ function registerProfilesCommands(browser: Command): void {
       }
     });
 
-  const VALID_BROWSERS = ['chrome', 'comet', 'chromium', 'brave', 'edge', 'arc', 'custom'];
+  const VALID_BROWSERS = ['chrome', 'comet', 'dia', 'chromium', 'brave', 'edge', 'arc', 'custom'];
 
   profiles
     .command('create <name>')
@@ -1002,10 +1003,9 @@ function registerProfilesCommands(browser: Command): void {
       // relaunch that makes their canonical instance attachable, pinned to the
       // durable data dir so the sign-in persists.
       if (isAttachOnlyProfile(profile) && profile.browser !== 'arc' && port !== undefined) {
-        const app = profile.browser === 'comet' ? 'Comet' : profile.browser;
         console.log(
-          `attach-only: browser will not spawn ${app}. Start the canonical one once with:\n` +
-            `  open -a ${app} --args --remote-debugging-port=${port} --user-data-dir=${resolveProfileDataDir(profile)}\n` +
+          `attach-only: browser will not spawn ${macAppName(profile.browser)}. Start the canonical one once with:\n` +
+            `  ${storeRelaunchCommand(profile.browser, port, resolveProfileDataDir(profile))}\n` +
             `Sign in in that window; the data dir is durable so the login survives quit+relaunch.`,
         );
       }
@@ -1647,7 +1647,7 @@ function registerProfilesCommands(browser: Command): void {
           detail: 'n/a (attaching to existing browser)',
         });
       } else {
-        const localStatePath = path.join(userDataDir, 'Local State');
+        const localStatePath = path.join(chromiumStoreDir(profile.browser, userDataDir), 'Local State');
         if (fs.existsSync(localStatePath)) {
           const size = fs.statSync(localStatePath).size;
           if (size > 0) {
@@ -2028,7 +2028,7 @@ function registerTaskCommands(browser: Command): void {
           console.error(`Available profiles: ${all.map((p) => p.name).join(', ')}`);
         }
         console.error(
-          `Create one with: browser profiles create ${profileName} --browser <chrome|comet|chromium|brave|edge|arc|custom>`
+          `Create one with: browser profiles create ${profileName} --browser <chrome|comet|dia|chromium|brave|edge|arc|custom>`
         );
         process.exit(1);
       }

@@ -370,6 +370,6 @@ describe('storeInUseError', () => {
     ).message;
     expect(message).toMatch(/comet-personal/);
     expect(message).toMatch(/Comet \(pid 4242\) already has that store open/);
-    expect(message).toMatch(/--remote-debugging-port=9335 --user-data-dir=\/Users\/o\/Library\/Application Support\/Comet --profile-directory=Profile 1/);
+    expect(message).toContain("open -a Comet --args --remote-debugging-port=9335 '--user-data-dir=/Users/o/Library/Application Support/Comet' '--profile-directory=Profile 1'");
   });
 });

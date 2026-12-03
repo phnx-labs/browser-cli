@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.21
 
 - Dia is a supported browser (`--browser dia`, macOS). Each Dia profile shows up in `browser profiles list` as `dia-<name>`, pinned to Dia's own store, and is driven over CDP like Chrome and Comet: start, text, refs, evaluate, click, type, navigate and screenshot, locally and through an `ssh://` endpoint. Dia is started through LaunchServices (`open -n -g -a Dia.app`) because it quits ("Dia needs to close") when started from an ssh session, which cannot read the login Keychain. The profile's secrets reach it through `open`'s environment, never its arguments. Dia's store sits in the `User Data` folder under the directory `--user-data-dir` names, and lock, cookie and `Local State` reads follow it (`chromiumStoreDir`).
 - An `ssh://` profile no longer starts a second remote browser when one already serves its port. Every connect used to launch another on a fresh `/tmp/agents-browser-<port>` store, which stayed open beside the browser it then attached to.

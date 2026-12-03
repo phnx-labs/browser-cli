@@ -30,7 +30,7 @@ export class FirefoxCapabilityError extends Error {
     super(
       message ??
         `Firefox (WebDriver BiDi) does not support ${capability}. ` +
-          `Use a Chromium-family profile (chrome/comet/chromium/brave/edge) for that capability.`,
+          `Use a Chromium-family profile (chrome/comet/dia/chromium/brave/edge) for that capability.`,
     );
     this.name = 'FirefoxCapabilityError';
   }

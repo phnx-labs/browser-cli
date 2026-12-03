@@ -23,23 +23,29 @@ export type ChromiumDiscoveryResult =
   | { ok: true; profiles: ChromiumNativeProfile[]; userDataDir: string }
   | { ok: false; kind: 'unsupported' | 'not-installed' | 'invalid'; reason: string };
 
-/** Browsers whose native profiles are discovered, and the env var that points tests at another user-data dir. */
-const NATIVE_CHROMIUM: Partial<Record<BrowserType, { dirName: string; envOverride: string }>> = {
-  comet: { dirName: 'Comet', envOverride: 'AGENTS_COMET_DIR' },
+/** Browsers whose native profiles are discovered, their user-data dir per platform, and the env var that points tests at another. */
+const NATIVE_CHROMIUM: Partial<Record<BrowserType, { darwin?: string[]; win32?: string[]; envOverride: string }>> = {
+  comet: { darwin: ['Comet'], win32: ['Comet', 'User Data'], envOverride: 'AGENTS_COMET_DIR' },
+  dia: { darwin: ['Dia'], envOverride: 'AGENTS_DIA_DIR' },
 };
 
-/** The browser's own user-data dir on this platform, or undefined where it does not ship. */
+/** Dia takes `--user-data-dir` as its app folder and keeps the Chromium store in `User Data` under it. */
+export function chromiumStoreDir(browser: BrowserType, userDataDir: string): string {
+  return browser === 'dia' ? path.join(userDataDir, 'User Data') : userDataDir;
+}
+
+/** The `--user-data-dir` of the browser's own store on this platform, or undefined where it does not ship. */
 export function chromiumUserDataDir(browser: BrowserType): string | undefined {
   const entry = NATIVE_CHROMIUM[browser];
   if (!entry) return undefined;
   const override = process.env[entry.envOverride];
   if (override) return path.resolve(override);
-  if (process.platform === 'darwin') {
-    return path.join(os.homedir(), 'Library', 'Application Support', entry.dirName);
+  if (process.platform === 'darwin' && entry.darwin) {
+    return path.join(os.homedir(), 'Library', 'Application Support', ...entry.darwin);
   }
-  if (process.platform === 'win32') {
+  if (process.platform === 'win32' && entry.win32) {
     const local = process.env.LOCALAPPDATA ?? path.join(os.homedir(), 'AppData', 'Local');
-    return path.join(local, entry.dirName, 'User Data');
+    return path.join(local, ...entry.win32);
   }
   return undefined;
 }
@@ -53,7 +59,7 @@ function slugify(value: string): string {
 }
 
 export function discoverChromiumProfilesAt(browser: BrowserType, userDataDir: string): ChromiumDiscoveryResult {
-  const localState = path.join(userDataDir, 'Local State');
+  const localState = path.join(chromiumStoreDir(browser, userDataDir), 'Local State');
   if (!fs.existsSync(localState)) {
     return { ok: false, kind: 'not-installed', reason: `${browser} Local State not found: ${localState}` };
   }

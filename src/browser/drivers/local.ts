@@ -1,7 +1,8 @@
 import * as net from 'net';
 
 import { CDPClient, discoverBrowserWsUrl, verifyBrowserIdentity } from '../cdp.js';
-import { launchBrowser, getPortOccupant, getProcessUserDataDir, storeOccupant, storeRelaunchCommand } from '../chrome.js';
+import { launchBrowser, getPortOccupant, getProcessUserDataDir, macAppName, storeOccupant, storeRelaunchCommand } from '../chrome.js';
+import { chromiumStoreDir } from '../chromium-discovery.js';
 import { parseEndpointUrl, isAttachOnlyProfile, resolveProfileDataDir, normalizeDataDir } from '../profiles.js';
 import type { BrowserProfile, ConnectionKey } from '../types.js';
 
@@ -62,7 +63,7 @@ export function attachOnlyRequiredError(
   port: number
 ): Error {
   if (profile.browser === 'arc') return arcAttachRequiredError(profile.name, port);
-  const app = profile.browser === 'comet' ? 'Comet' : profile.browser;
+  const app = macAppName(profile.browser);
   const dataDir = resolveProfileDataDir(profile);
   return new Error(
     `Profile "${profile.name}" is attach-only and nothing is serving the Chrome ` +
@@ -70,7 +71,7 @@ export function attachOnlyRequiredError(
       `${app} you already started and never launches a second one, so it will not spawn ` +
       `a rival window (that is the duplicate, logged-out tile this profile exists to ` +
       `prevent). Launch the canonical ${app} with remote debugging on its durable data dir:\n` +
-      `  open -a ${app} --args --remote-debugging-port=${port} --user-data-dir=${dataDir}\n` +
+      `  ${storeRelaunchCommand(profile.browser, port, dataDir)}\n` +
       `and retry. Keep signing in once in that window — the data dir is durable, so the ` +
       `login survives quit+relaunch.`
   );
@@ -87,7 +88,7 @@ export function foreignInstanceError(
   pid: number
 ): Error {
   const expected = resolveProfileDataDir(profile);
-  const app = profile.browser === 'comet' ? 'Comet' : profile.browser;
+  const app = macAppName(profile.browser);
   return new Error(
     `Attach-only ownership check failed for profile "${profile.name}" on ` +
       `cdp://127.0.0.1:${port}: a ${app} is serving CDP there (pid ${pid}) but it is ` +
@@ -96,7 +97,7 @@ export function foreignInstanceError(
       `  expected: ${expected}\n` +
       `so it is not this profile's credentialed browser. browser will not drive it. Close ` +
       `that instance (\`kill ${pid}\`), then relaunch the canonical ${app}:\n` +
-      `  open -a ${app} --args --remote-debugging-port=${port} --user-data-dir=${expected}`
+      `  ${storeRelaunchCommand(profile.browser, port, expected)}`
   );
 }
 
@@ -109,7 +110,7 @@ export function storeInUseError(
   port: number,
   pid: number,
 ): Error {
-  const app = profile.browser === 'comet' ? 'Comet' : profile.browser;
+  const app = macAppName(profile.browser);
   const dataDir = resolveProfileDataDir(profile);
   return new Error(
     `Profile "${profile.name}" is pinned to ${dataDir}, and a ${app} (pid ${pid}) already has that ` +
@@ -250,7 +251,7 @@ export async function connectLocal(
     // holds it; a browser already open there without a port must be relaunched
     // by the owner, never doubled.
     if (profile.userDataDir) {
-      const holder = storeOccupant(profile.userDataDir);
+      const holder = storeOccupant(chromiumStoreDir(profile.browser, profile.userDataDir));
       if (holder) throw storeInUseError(profile, port, holder.pid);
     }
 

@@ -18,7 +18,7 @@ import {
 } from './registry.js';
 import { findBrowserPath, isPortInUse } from './chrome.js';
 import { arcProfileRows, arcSupportDir, discoverArcProfiles } from './arc-discovery.js';
-import { discoverChromiumProfiles, discoverableChromiumBrowsers } from './chromium-discovery.js';
+import { chromiumStoreDir, discoverChromiumProfiles, discoverableChromiumBrowsers } from './chromium-discovery.js';
 import { firefoxDiscoveredProfiles, discoverFirefoxProfiles } from './firefox-discovery.js';
 import { discoverEditorWindows, editorWindowLabel } from './editor-discovery.js';
 
@@ -90,9 +90,9 @@ export function profileDataDirs(
     return { dirs: [path.join(arcDir, 'User Data', profile.arc.profileId)] };
   }
   if (profile.userDataDir) {
-    return { dirs: [path.join(profile.userDataDir, profile.profileDirectory ?? 'Default')] };
+    return { dirs: [path.join(chromiumStoreDir(profile.browser, profile.userDataDir), profile.profileDirectory ?? 'Default')] };
   }
-  if (isAttachOnlyProfile(profile)) return { dirs: [path.join(resolveProfileDataDir(profile), 'Default')] };
+  if (isAttachOnlyProfile(profile)) return { dirs: [path.join(chromiumStoreDir(profile.browser, resolveProfileDataDir(profile)), 'Default')] };
   const root = getBrowserRuntimeDir();
   let entries: string[] = [];
   try {
@@ -102,7 +102,7 @@ export function profileDataDirs(
   }
   const dirs = entries
     .filter((entry) => entry === profile.name || entry.startsWith(profile.name + '@'))
-    .map((entry) => path.join(root, entry, 'chrome-data', 'Default'));
+    .map((entry) => path.join(chromiumStoreDir(profile.browser, path.join(root, entry, 'chrome-data')), 'Default'));
   return dirs.length ? { dirs } : { reason: 'never launched on this machine' };
 }
 
@@ -507,7 +507,7 @@ export async function ensureDefaultBrowserProfile(): Promise<BrowserProfile> {
       }
       throw new Error(
         `configured default browser profile "${configured}" is not declared by any device. ` +
-          `Create it with: browser profiles create ${configured} --browser <chrome|comet|chromium|brave|edge|arc|custom> ` +
+          `Create it with: browser profiles create ${configured} --browser <chrome|comet|dia|chromium|brave|edge|arc|custom> ` +
           `(or, if it is a leftover central profile, claim it with: browser profiles claim ${configured}). ` +
           `Or unset the default with: browser use --unset`,
       );

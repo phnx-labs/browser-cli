@@ -1,10 +1,10 @@
 import { spawn, execFileSync, type ChildProcess } from 'child_process';
 import * as net from 'net';
 import { CDPClient, discoverBrowserWsUrl, verifyBrowserIdentity } from '../cdp.js';
-import { getPortOccupant } from '../chrome.js';
+import { getPortOccupant, launchesThroughLaunchServices, launchServicesArgs } from '../chrome.js';
 import { parseEndpointUrl } from '../profiles.js';
 import { writeProfileRuntime, clearProfileRuntime } from '../runtime-state.js';
-import type { BrowserProfile, ConnectionKey } from '../types.js';
+import type { BrowserProfile, BrowserType, ConnectionKey } from '../types.js';
 // shellQuote lives in the shared ssh-exec helper (single choke point); re-export
 // so existing importers of `shellQuote` from this module keep working.
 import { shellQuote, assertValidSshTarget, controlOpts, sshConnectOpts } from '../../runtime/ssh.js';
@@ -210,6 +210,7 @@ function tryConnect(port: number): Promise<void> {
 const POSIX_BROWSER_PATHS: Record<string, string> = {
   chrome: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   comet: '/Applications/Comet.app/Contents/MacOS/Comet',
+  dia: '/Applications/Dia.app/Contents/MacOS/Dia',
   chromium: '/Applications/Chromium.app/Contents/MacOS/Chromium',
   brave: '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
   edge: '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
@@ -315,8 +316,12 @@ export function buildLaunchCmd(
     }
     throw new Error(`Unknown browser type for posix remote: ${browserType}`);
   }
+  const launcher = !customBinary && launchesThroughLaunchServices(browserType as BrowserType, 'darwin')
+    ? ['open', ...launchServicesArgs(browserPath, [])].map(shellQuote)
+    : [shellQuote(browserPath)];
   return [
-    shellQuote(browserPath),
+    `lsof -nP -iTCP:${port} -sTCP:LISTEN >/dev/null 2>&1 ||`,
+    ...launcher,
     `--remote-debugging-port=${port}`,
     shellQuote(`--remote-allow-origins=http://127.0.0.1:${port}`),
     '--disable-background-timer-throttling',

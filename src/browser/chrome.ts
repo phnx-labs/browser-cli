@@ -513,10 +513,6 @@ function delay(ms: number): Promise<undefined> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/**
- * Keeps a just-spawned browser's early stderr so a death before CDP answers is reported in its
- * own words. `exited` settles once the process exits and stderr drains or 500 ms pass.
- */
 export function launchesThroughLaunchServices(browserType: BrowserType, platform: NodeJS.Platform): boolean {
   return platform === 'darwin' && browserType === 'dia';
 }
@@ -527,6 +523,10 @@ export function launchServicesArgs(browserPath: string, args: string[]): string[
   return ['-n', '-g', '-a', bundle, '--args', ...args];
 }
 
+/**
+ * Keeps a just-spawned browser's early stderr so a death before CDP answers is reported in its
+ * own words. `exited` settles once the process exits and stderr drains or 500 ms pass.
+ */
 function watchLaunchExit(child: ChildProcess, browserType: BrowserType, launcher = false): { exited: Promise<Error>; stopCapture: () => void } {
   let head = '';
   const capture = (chunk: Buffer) => {

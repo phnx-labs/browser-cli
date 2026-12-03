@@ -33,7 +33,7 @@ $ browser done --task hn
 Completed task: hn
 ```
 
-- `profiles create` takes `chrome`, `brave`, `edge`, `chromium`, `comet`, `arc` or `custom`. Firefox profiles are found from Firefox's own `profiles.ini` and appear in `browser profiles list` without a create step.
+- `profiles create` takes `chrome`, `brave`, `edge`, `chromium`, `comet`, `dia`, `arc` or `custom`. Firefox profiles are found from Firefox's own `profiles.ini` and appear in `browser profiles list` without a create step.
 - Leave out `--headless` to see the window. A new profile starts signed out; sign in once in the window it opens.
 - `start --snapshot` prints the task name, then the page's title, URL and numbered elements, so an agent can act on its first call.
 

@@ -18,10 +18,14 @@ These fail with `Native Arc does not support <capability>`, and the line after i
 - the page's own JavaScript variables: `evaluate` and `wait --fn` run beside the page and share only its DOM, so `window.app` reads as undefined. Check the page instead, for example `browser wait --selector '.loaded'` or `--fn "document.body.innerText.includes('Done')"`
 - `console` and `errors` capture, `requests` and `responsebody`
 - `record`, `pdf`, `upload`, `download`, `set viewport`
-- real mouse and key presses: `press`, `hover`, `click --at X,Y` and `scroll --at-x/--at-y`. Click by ref instead (`browser refs`, then `browser click <ref>`); to send a form, click its submit button by ref. `browser scroll` without `--at-x/--at-y` scrolls the page
+- key presses other than `press Enter`, and mouse moves: `hover`, `click --at X,Y` and `scroll --at-x/--at-y`. Click by ref instead (`browser refs`, then `browser click <ref>`). `press Enter` submits the focused field's form, or adds a line break in a multi-line editor. `browser scroll` without `--at-x/--at-y` scrolls the page
 - `click --text`: click by ref
 
+`click` and `type` work with Arc behind the user's apps: `click` sends the pointer events a real click does, and `type` reaches the page as trusted input, so React forms and rich editors accept it.
+
 Never switch to a different browser because Arc cannot do a step. Read the page as text instead, for example `browser evaluate "document.body.innerText.slice(0, 4000)" --task <task>`, and say the capture was not possible. Never pick another profile from `browser profiles list` to get around it.
+
+Never drive Arc with `computer` (`click`, `key`, `type`, `type-text`, `raise`) or AppleScript `activate`. They take the user's pointer, keyboard and clipboard and bring Arc in front of their work. When `browser` cannot do a step, tell the user which step and why.
 
 Do not pass an async function to `evaluate`. Arc starts running it before the CLI rejects it, so side effects such as clicks still happen and a retry repeats them. Write the step as one synchronous expression.
 

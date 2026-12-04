@@ -110,22 +110,55 @@ export function parseArcRefsResult(
   return { refs: lines.join('\n'), nodeMap, opts: { interactive: opts.interactive ?? true, limit: opts.limit ?? 500 } };
 }
 
+/** Replays a real click's pointer sequence: pointerdown widgets (Radix menus) ignore a bare `el.click()`. */
 export function arcClickExpression(selector: string): string {
-  return `(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error('DOM ref is missing'); el.click(); return true; })()`;
+  return `(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) throw new Error('DOM ref is missing');
+    const r = el.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, composed: true, view: window, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 0, buttons: 1, pointerId: 1, pointerType: 'mouse', isPrimary: true };
+    el.dispatchEvent(new PointerEvent('pointerover', o));
+    el.dispatchEvent(new MouseEvent('mouseover', o));
+    el.dispatchEvent(new PointerEvent('pointerdown', o));
+    el.dispatchEvent(new MouseEvent('mousedown', o));
+    if (typeof el.focus === 'function') el.focus({ preventScroll: true });
+    o.buttons = 0;
+    el.dispatchEvent(new PointerEvent('pointerup', o));
+    el.dispatchEvent(new MouseEvent('mouseup', o));
+    el.click();
+    return true;
+  })()`;
 }
 
+/** `insertText` gives the page a trusted input event with Arc in the background; the setter covers fields it cannot edit. */
 export function arcFillExpression(selector: string, text: string, clear = true): string {
   return `(() => {
     const el = document.querySelector(${JSON.stringify(selector)});
     if (!el) throw new Error('DOM ref is missing');
     const next = ${JSON.stringify(text)};
-    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+    const isField = el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
+    if (!isField && !el.isContentEditable) throw new Error('DOM ref is not editable');
+    const read = () => isField ? el.value : (el.textContent || '');
+    const want = ${clear ? 'next' : 'read() + next'};
+    el.focus({ preventScroll: true });
+    if (isField) {
+      try { ${clear ? 'el.select()' : 'el.setSelectionRange(el.value.length, el.value.length)'}; } catch { el.select(); }
+    } else {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      ${clear ? '' : 'range.collapse(false);'}
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+    const ran = next === '' ? document.execCommand('delete') : document.execCommand('insertText', false, next);
+    if (ran && read() === want) return true;
+    if (isField) {
       const proto = el instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
-      const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
-      setter.call(el, ${clear ? 'next' : 'el.value + next'});
-    } else if (el.isContentEditable) {
-      el.textContent = ${clear ? 'next' : '(el.textContent || "") + next'};
-    } else throw new Error('DOM ref is not editable');
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, want);
+    } else {
+      el.textContent = want;
+    }
     el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: next }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
     return true;
@@ -152,6 +185,23 @@ export const SELECT_OPTION_FN = `function(want) {
 export function arcSelectExpression(selector: string, option: string): string {
   return `(${SELECT_OPTION_FN}).call(document.querySelector(${JSON.stringify(selector)}), ${JSON.stringify(option)})`;
 }
+
+/** Enter as the browser runs it: keydown first; unless the page cancels it (a chat composer sending), a line break in a multi-line editor or the form's submission. */
+export const ARC_ENTER_EXPRESSION = `(() => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return 'none';
+  const key = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
+  const handled = !el.dispatchEvent(new KeyboardEvent('keydown', key)) || !el.dispatchEvent(new KeyboardEvent('keypress', key));
+  if (!handled) {
+    if (el instanceof HTMLTextAreaElement || el.isContentEditable) document.execCommand('insertLineBreak');
+    else {
+      const form = el.form || el.closest('form');
+      if (form) form.requestSubmit(el instanceof HTMLButtonElement || (el instanceof HTMLInputElement && el.type === 'submit') ? el : undefined);
+    }
+  }
+  el.dispatchEvent(new KeyboardEvent('keyup', key));
+  return 'pressed';
+})()`;
 
 export function arcScrollExpression(deltaX: number, deltaY: number): string {
   return `(() => { window.scrollBy(${JSON.stringify(deltaX)}, ${JSON.stringify(deltaY)}); return true; })()`;

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Native Arc `click` and `type` reach pages that need real input, with Arc still behind the user's apps. `click` sends the pointer events a real click does (pointerdown, mousedown, pointerup, mouseup, click) and focuses the target; before, it sent only `click`, so a Radix dropdown trigger stayed closed on radix-ui.com. `type` runs the browser's `insertText` editing command, which the page receives as a trusted `input` event; before, it set the value and sent an untrusted event, which fields that accept only trusted input rejected. The value setter remains for fields the command cannot edit.
+- Native Arc takes `press Enter`. It sends keydown and keypress; unless the page cancels them, as a chat composer does when it sends, it adds a line break in a textarea or editor, or submits the focused field's form, which the page receives as a trusted `submit`. Other keys are still refused.
+- The Arc skill reference tells agents never to drive Arc with `computer` click, key, type or raise, or AppleScript `activate`. Agents that hit an Arc refusal had switched to `computer`, which clicks with the user's real pointer, sends keys to the frontmost app and types by pasting through the clipboard.
+
 ## 0.2.21
 
 - Dia is a supported browser (`--browser dia`, macOS). Each Dia profile shows up in `browser profiles list` as `dia-<name>`, pinned to Dia's own store, and is driven over CDP like Chrome and Comet: start, text, refs, evaluate, click, type, navigate and screenshot, locally and through an `ssh://` endpoint. Dia is started through LaunchServices (`open -n -g -a Dia.app`) because it quits ("Dia needs to close") when started from an ssh session, which cannot read the login Keychain. The profile's secrets reach it through `open`'s environment, never its arguments. Dia's store sits in the `User Data` folder under the directory `--user-data-dir` names, and lock, cookie and `Local State` reads follow it (`chromiumStoreDir`).

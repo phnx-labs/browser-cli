@@ -19,12 +19,13 @@ describe('native Arc DOM expressions', () => {
 
   test('builds synchronous DOM operations with escaped caller values', () => {
     expect(arcRefsExpression({ limit: 2 })).toContain('rows.length >= 2');
-    expect(arcClickExpression('button[data-name="x"]')).toContain('el.click()');
+    const click = arcClickExpression('button[data-name="x"]');
+    expect(click.indexOf("'pointerdown'")).toBeLessThan(click.indexOf('el.click()'));
     const fill = arcFillExpression('#email', 'a"b', true);
+    expect(fill).toContain("document.execCommand('insertText', false, next)");
     expect(fill).toContain("Object.getOwnPropertyDescriptor(proto, 'value').set");
-    expect(fill).toContain("new InputEvent('input'");
-    expect(fill).toContain("new Event('change'");
     expect(fill).toContain('a\\"b');
+    expect(arcFillExpression('#email', 'x', false)).toContain('const want = read() + next');
     expect(arcScrollExpression(4, -9)).toContain('window.scrollBy(4, -9)');
   });
 

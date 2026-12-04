@@ -65,6 +65,7 @@ import { clickAtCoords, coverAt, armClickProbe, clickInDom, hoverAtCoords, scrol
 import { assertSecretSite } from './secret-ref.js';
 import { typeEditorText } from './editor.js';
 import {
+  ARC_ENTER_EXPRESSION,
   arcClickExpression,
   arcFillExpression,
   arcRefsExpression,
@@ -2848,6 +2849,13 @@ export class BrowserService {
     opts: ActionOpts = {},
   ): Promise<{ snapshot?: PageSnapshot; asking?: string }> {
     const { conn, task } = await this.findTask(taskId);
+    if (conn.backend === 'arc-native') {
+      const shortId = tabHint ? await this.resolveTabHint(conn, task, tabHint) : this.resolveCurrentTab(task);
+      if (key !== 'Enter' || (await this.evaluateArcNative(conn, task, shortId, ARC_ENTER_EXPRESSION)) === 'none') {
+        throw new ArcNativeCapabilityError('press');
+      }
+      return {};
+    }
     requireCdp(conn, 'press');
     const shortId = tabHint ? await this.resolveTabHint(conn, task, tabHint) : this.resolveCurrentTab(task);
     const cdpTargetId = this.getCdpTargetId(task, shortId);

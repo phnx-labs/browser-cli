@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.22
 
 - Native Arc `click` and `type` reach pages that need real input, with Arc still behind the user's apps. `click` sends the pointer events a real click does (pointerdown, mousedown, pointerup, mouseup, click) and focuses the target; before, it sent only `click`, so a Radix dropdown trigger stayed closed on radix-ui.com. `type` runs the browser's `insertText` editing command, so the page receives a trusted `input` event, `maxlength` and input masks apply, and a multi-line insert becomes the editor's own paragraphs; before, it set the value and sent an untrusted event, which fields that accept only trusted input rejected. The value setter remains for fields the command cannot edit, such as appending to an email or number field. Firefox's `type` runs the same expression.
 - Native Arc takes `press Enter`. It sends keydown and keypress to the focused element, following focus into shadow roots and same-origin frames; unless the page cancels them, as a chat composer does when it sends, it adds a line break in a textarea or editor, clicks a focused button or link, or for a field submits the form through its default button, or when the field is the form's only text field. When nothing takes the Enter, `press` fails and says so. Other keys are still refused.

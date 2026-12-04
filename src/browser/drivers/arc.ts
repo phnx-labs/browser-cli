@@ -60,7 +60,7 @@ export function handsBackOwnerTab(
 const BY_REF = 'browser refs --task <task>, then browser click <ref> --task <task>';
 const READ_PAGE = 'read the page with browser text or browser refs and continue in this tab';
 const ARC_NEXT = {
-  press: `Arc takes only Enter, and only with a form field or multi-line editor focused. To send a form, click its submit button by ref: ${BY_REF}. For other keys, tell the user`,
+  press: `Arc takes only Enter, on a focused field, editor, button or link. To send a form, click its submit button by ref: ${BY_REF}. For other keys, tell the user`,
   hover: 'Arc takes no mouse moves. Find what the hover would show with browser refs or browser text; click a menu trigger by ref only if clicking it is safe',
   'click --at': `Arc takes no coordinate clicks. Click by ref: ${BY_REF}`,
   'click --text': BY_REF,
@@ -79,7 +79,7 @@ const ARC_NEXT = {
 } as const;
 export type ArcCapability = keyof typeof ARC_NEXT;
 
-function arcNextStep(capability: ArcCapability): string {
+export function arcNextStep(capability: ArcCapability): string {
   return `Next: ${ARC_NEXT[capability]}. Do not switch to another browser or profile.`;
 }
 

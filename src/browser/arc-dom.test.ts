@@ -22,10 +22,8 @@ describe('native Arc DOM expressions', () => {
     const click = arcClickExpression('button[data-name="x"]');
     expect(click.indexOf("'pointerdown'")).toBeLessThan(click.indexOf('el.click()'));
     const fill = arcFillExpression('#email', 'a"b', true);
-    expect(fill).toContain("document.execCommand('insertText', false, next)");
-    expect(fill).toContain("Object.getOwnPropertyDescriptor(proto, 'value').set");
+    expect(fill).toContain("document.execCommand(next === '' ? 'delete' : 'insertText', false, next)");
     expect(fill).toContain('a\\"b');
-    expect(arcFillExpression('#email', 'x', false)).toContain('const want = read() + next');
     expect(arcScrollExpression(4, -9)).toContain('window.scrollBy(4, -9)');
   });
 

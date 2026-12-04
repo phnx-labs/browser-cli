@@ -1,0 +1,110 @@
+// Runs the native Arc page expressions in a real Chromium, in the main world, against
+// the pages where a value setter or a bare el.click() goes wrong.
+import { strict as assert } from 'node:assert';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { CDPClient } from '../cdp.js';
+import { ARC_ENTER_EXPRESSION, arcClickExpression, arcFillExpression } from '../arc-dom.js';
+
+const directory = process.env.AGENTS_HOME!;
+const LOG = `<script>
+window.log = [];
+for (const t of ['pointerdown', 'mousedown', 'click', 'input', 'submit', 'keydown'])
+  document.addEventListener(t, (e) => log.push(t + (e.isTrusted ? '+' : '-')), true);
+</script>`;
+const PAGES: Record<string, string> = {
+  strict: `<input id="f"><script>f.addEventListener('input', (e) => { if (!e.isTrusted) f.value = ''; });</script>`,
+  plain: `<input id="f" value="ab">`,
+  maxlength: `<input id="f" maxlength="3">`,
+  mask: `<input id="f"><script>f.addEventListener('input', () => { const d = f.value.replace(/\\D/g, ''); f.value = '(' + d.slice(0, 3) + ') ' + d.slice(3); });</script>`,
+  email: `<input id="f" type="email" value="a@b.c">`,
+  editor: `<div id="f" contenteditable="true"><p>old</p></div>`,
+  radix: `<button id="f">Menu</button><div id="menu" hidden>open</div><script>f.addEventListener('pointerdown', () => { menu.hidden = false; });</script>`,
+  typeButton: `<form id="form"><input id="t"><button id="f" type="button" onclick="this.dataset.clicked = 1">B</button></form>`,
+  implicit: `<form id="form"><input id="f"></form>`,
+  defaultButton: `<form id="form"><input id="f"><input id="g"><button id="s">Go</button></form>`,
+  disabledButton: `<form id="form"><input id="f"><input id="g"><button id="s" disabled>Go</button></form>`,
+  composer: `<div id="f" contenteditable="true">hi</div><script>f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); f.dataset.sent = 1; } });</script>`,
+  textarea: `<textarea id="f">a</textarea>`,
+  nothing: `<div id="f" tabindex="0">x</div>`,
+  shadow: `<div id="host"></div><script>const r = host.attachShadow({ mode: 'open' }); r.innerHTML = '<form><input id="f"><button>Go</button></form>'; r.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); host.dataset.submitted = 1; });</script>`,
+};
+const pageUrl = (page: string) => `data:text/html,${encodeURIComponent(`<!doctype html>${LOG}${PAGES[page]}
+<script>document.addEventListener('submit', (e) => e.preventDefault());</script>`)}`;
+const browser = Bun.spawn([
+  process.argv[2]!, '--headless', '--remote-debugging-port=0', `--user-data-dir=${join(directory, 'chrome')}`, 'about:blank',
+], { stdout: 'ignore', stderr: 'ignore' });
+const cdp = new CDPClient();
+const deadline = setTimeout(() => { browser.kill(); process.exit(2); }, 40_000);
+
+try {
+  let address = '';
+  for (let attempt = 0; attempt < 100 && !address; attempt++) {
+    try {
+      const [port, endpoint] = (await readFile(join(directory, 'chrome/DevToolsActivePort'), 'utf8')).trim().split('\n');
+      address = `ws://127.0.0.1:${port}${endpoint}`;
+    } catch { await Bun.sleep(50); }
+  }
+  assert.ok(address, 'Chromium must expose its CDP endpoint');
+  await cdp.connect(address);
+  let sessionId = '';
+  const evaluate = async (expression: string): Promise<unknown> => {
+    const reply = await cdp.send('Runtime.evaluate', { expression, returnByValue: true }, sessionId) as
+      { result: { value?: unknown }; exceptionDetails?: { exception?: { description?: string } } };
+    if (reply.exceptionDetails) throw new Error(reply.exceptionDetails.exception?.description ?? 'evaluation failed');
+    return reply.result.value;
+  };
+  const open = async (page: string, setup = '') => {
+    const { targetId } = await cdp.send('Target.createTarget', { url: pageUrl(page) }) as { targetId: string };
+    ({ sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true }) as { sessionId: string });
+    for (let attempt = 0; attempt < 100 && (await evaluate("location.protocol + document.readyState").catch(() => '')) !== 'data:complete'; attempt++) await Bun.sleep(20);
+    assert.equal(await evaluate('typeof log'), 'object', `${page} must load`);
+    if (setup) await evaluate(setup);
+    await evaluate('log.length = 0');
+  };
+  const state = (expression: string) => evaluate(`JSON.stringify([${expression}, log.join(' ')])`);
+
+  await open('strict');
+  await evaluate(arcFillExpression('#f', 'hello', true));
+  assert.equal(await state('f.value'), JSON.stringify(['hello', 'input+']), 'a field that accepts only trusted input takes the text');
+  await open('plain');
+  await evaluate(arcFillExpression('#f', 'cd', false));
+  assert.equal(await state('f.value'), JSON.stringify(['abcd', 'input+']), 'append keeps the value');
+  await open('maxlength');
+  await evaluate(arcFillExpression('#f', 'abcdef', true));
+  assert.equal(await state('f.value'), JSON.stringify(['abc', 'input+']), 'maxlength holds');
+  await open('mask');
+  await evaluate(arcFillExpression('#f', '123456', true));
+  assert.equal(await state('f.value'), JSON.stringify(['(123) 456', 'input+']), 'the page keeps its own formatting and sees one trusted input');
+  await open('email');
+  await evaluate(arcFillExpression('#f', 'x', false));
+  assert.equal(await state('f.value'), JSON.stringify(['a@b.cx', 'input-']), 'an email field without a caret API appends through the setter');
+  await open('editor');
+  await evaluate(arcFillExpression('#f', 'a\nb', true));
+  assert.equal(await evaluate('JSON.stringify([...f.children].map((p) => p.localName + ":" + p.textContent))'), '["p:a","p:b"]', 'a multi-line insert becomes the editor\'s own paragraphs');
+  await open('plain');
+  await evaluate(arcFillExpression('#f', '', false));
+  assert.equal(await state('f.value'), JSON.stringify(['ab', '']), 'appending nothing edits nothing');
+
+  await open('radix');
+  await evaluate(arcClickExpression('#f'));
+  assert.equal(await state('menu.hidden'), JSON.stringify([false, 'pointerdown- mousedown- click-']), 'a pointerdown widget opens');
+
+  const enter = async (page: string, focus: string, check: string) => {
+    await open(page, `${focus}.focus()`);
+    return [await evaluate(ARC_ENTER_EXPRESSION), JSON.parse(await state(check) as string)];
+  };
+  assert.deepEqual(await enter('typeButton', 'f', 'f.dataset.clicked'), ['pressed', ['1', 'keydown- click-']], 'Enter clicks a type=button button');
+  assert.deepEqual(await enter('implicit', 'f', 'null'), ['pressed', [null, 'keydown- submit+']], 'a lone field submits its form');
+  assert.deepEqual(await enter('defaultButton', 'f', 'null'), ['pressed', [null, 'keydown- submit+']], 'a field submits through the default button');
+  assert.deepEqual(await enter('disabledButton', 'f', 'null'), ['unhandled', [null, 'keydown-']], 'a disabled default button submits nothing');
+  assert.deepEqual(await enter('composer', 'f', 'f.dataset.sent + f.innerHTML'), ['pressed', ['1hi', 'keydown-']], 'a composer that sends on keydown gets no line break');
+  assert.deepEqual(await enter('textarea', '(f.setSelectionRange(1, 1), f)', 'f.value'), ['pressed', ['a\n', 'keydown- input+']], 'a textarea gets a line break');
+  assert.deepEqual(await enter('nothing', 'f', 'null'), ['unhandled', [null, 'keydown-']], 'nothing to act on is reported');
+  assert.deepEqual(await enter('shadow', "host.shadowRoot.querySelector('input')", 'host.dataset.submitted'), ['pressed', ['1', 'keydown-']], 'focus inside a shadow root is followed');
+  process.stdout.write('arc page expressions: ok\n');
+} finally {
+  clearTimeout(deadline);
+  cdp.close();
+  browser.kill();
+}

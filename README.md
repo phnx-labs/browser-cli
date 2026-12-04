@@ -5,6 +5,16 @@
 **Your coding agent can use the browser you're already signed into.**<br>
 Several agents at once, each in its own tabs. Chrome, Arc, Brave, Edge, Comet, Dia, Firefox or the browser built into VS Code, on this machine or another one over SSH.
 
+<a href="#supported-browsers"><img src="docs/assets/logos/chrome.png" width="32" height="32" alt="Chrome" title="Chrome"></a>&nbsp;
+<a href="#supported-browsers"><img src="docs/assets/logos/arc.png" width="32" height="32" alt="Arc" title="Arc"></a>&nbsp;
+<a href="#supported-browsers"><img src="docs/assets/logos/brave.png" width="32" height="32" alt="Brave" title="Brave"></a>&nbsp;
+<a href="#supported-browsers"><img src="docs/assets/logos/edge.png" width="32" height="32" alt="Edge" title="Edge"></a>&nbsp;
+<a href="#supported-browsers"><img src="docs/assets/logos/comet.png" width="32" height="32" alt="Comet" title="Comet"></a>&nbsp;
+<a href="#supported-browsers"><img src="docs/assets/logos/dia.png" width="32" height="32" alt="Dia" title="Dia"></a>&nbsp;
+<a href="#supported-browsers"><img src="docs/assets/logos/chromium.png" width="32" height="32" alt="Chromium" title="Chromium"></a>&nbsp;
+<a href="#supported-browsers"><img src="docs/assets/logos/firefox.png" width="32" height="32" alt="Firefox" title="Firefox"></a>&nbsp;
+<a href="#supported-browsers"><img src="docs/assets/logos/vscode.png" width="32" height="32" alt="VS Code" title="VS Code"></a>
+
 [![npm](https://img.shields.io/npm/v/@phnx-labs/browser-cli?style=flat-square&color=C9A962&labelColor=0d1117)](https://www.npmjs.com/package/@phnx-labs/browser-cli)
 [![CI](https://img.shields.io/github/actions/workflow/status/phnx-labs/browser-cli/test.yml?branch=main&style=flat-square&label=tests&labelColor=0d1117)](https://github.com/phnx-labs/browser-cli/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-555?style=flat-square&labelColor=0d1117)](LICENSE)
@@ -37,7 +47,23 @@ browser profiles create work --browser chrome     # once: chrome, brave, edge, c
 browser use work
 ```
 
-Firefox connects through a WebDriver BiDi endpoint ([profiles](docs/guide/profiles.md)). npm needs Node 22.5 or newer; `browser` itself is a compiled binary for macOS, Linux and Windows. In Claude Code the skill also installs as a plugin: `/plugin marketplace add phnx-labs/browser-cli`, then `/plugin install browser@browser-cli`.
+### Supported browsers
+
+| | Browser | `--browser` | Runs on | Connects |
+|---|---|---|---|---|
+| <img src="docs/assets/logos/chrome.png" width="20" height="20" alt="Chrome logo"> | Chrome | `chrome` | macOS, Linux, Windows | DevTools Protocol |
+| <img src="docs/assets/logos/arc.png" width="20" height="20" alt="Arc logo"> | Arc | `arc` | macOS | attaches to the running Arc; every Space is a profile |
+| <img src="docs/assets/logos/brave.png" width="20" height="20" alt="Brave logo"> | Brave | `brave` | macOS, Linux, Windows | DevTools Protocol |
+| <img src="docs/assets/logos/edge.png" width="20" height="20" alt="Edge logo"> | Edge | `edge` | macOS, Linux, Windows | DevTools Protocol |
+| <img src="docs/assets/logos/comet.png" width="20" height="20" alt="Comet logo"> | Comet | `comet` | macOS, Windows | DevTools Protocol, on your signed-in store |
+| <img src="docs/assets/logos/dia.png" width="20" height="20" alt="Dia logo"> | Dia | `dia` | macOS | DevTools Protocol, on your signed-in store |
+| <img src="docs/assets/logos/chromium.png" width="20" height="20" alt="Chromium logo"> | Chromium | `chromium` | macOS, Linux, Windows | DevTools Protocol, headless too |
+| <img src="docs/assets/logos/firefox.png" width="20" height="20" alt="Firefox logo"> | Firefox | listed from `profiles.ini` | macOS, Linux, Windows | WebDriver BiDi |
+| <img src="docs/assets/logos/vscode.png" width="20" height="20" alt="VS Code logo"> | VS Code's built-in browser | listed per open window | wherever VS Code runs | the editor's own window |
+
+The Chromium-family browsers also run on another machine and are driven over SSH (`ssh://` endpoints in [profiles](docs/guide/profiles.md)).
+
+npm needs Node 22.5 or newer; `browser` itself is a compiled binary for macOS, Linux and Windows. In Claude Code the skill also installs as a plugin: `/plugin marketplace add phnx-labs/browser-cli`, then `/plugin install browser@browser-cli`.
 
 Or let your agent set it up. Paste this into Claude Code, Codex, Cursor or any agent with a shell:
 

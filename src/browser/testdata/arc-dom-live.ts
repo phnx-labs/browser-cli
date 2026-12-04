@@ -1,5 +1,3 @@
-// Runs the native Arc page expressions in a real Chromium, in the main world, against
-// the pages where a value setter or a bare el.click() goes wrong.
 import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

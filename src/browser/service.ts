@@ -110,6 +110,7 @@ import {
 } from './drivers/firefox.js';
 import {
   ArcNativeCapabilityError,
+  arcNextStep,
   type ArcCapability,
   captureArcTab,
   isArcAgentWindowLive,
@@ -2851,10 +2852,11 @@ export class BrowserService {
     const { conn, task } = await this.findTask(taskId);
     if (conn.backend === 'arc-native') {
       const shortId = tabHint ? await this.resolveTabHint(conn, task, tabHint) : this.resolveCurrentTab(task);
-      if (key !== 'Enter' || (await this.evaluateArcNative(conn, task, shortId, ARC_ENTER_EXPRESSION)) === 'none') {
-        throw new ArcNativeCapabilityError('press');
+      if (key !== 'Enter') throw new ArcNativeCapabilityError('press');
+      if ((await this.evaluateArcNative(conn, task, shortId, ARC_ENTER_EXPRESSION)) !== 'pressed') {
+        throw new ArcNativeCapabilityError('press', `Enter reached the page, but nothing took it: no focused field, editor, button or link acted on it.\n${arcNextStep('press')}`);
       }
-      return {};
+      return this.withSnapshot({}, conn, task, shortId, opts);
     }
     requireCdp(conn, 'press');
     const shortId = tabHint ? await this.resolveTabHint(conn, task, tabHint) : this.resolveCurrentTab(task);

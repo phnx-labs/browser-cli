@@ -2700,11 +2700,11 @@ function registerTaskCommands(browser: Command): void {
 
   browser
     .command('text')
-    .description("Print the tab's title and URL, then the text a reader sees on the page and, in Chromium-family browsers, inside its iframes")
+    .description("Print the tab's title and URL, then the text a reader sees on the page, open shadow roots included, and, in Chromium-family browsers, inside its iframes")
     .option(TASK_OPTION_FLAG, TASK_OPTION_DESC)
     .option(DEVICE_ON_PAGE_VERB_FLAG, DEVICE_ON_PAGE_VERB_DESC)
     .option('-t, --tab <tabId>', 'Tab ID (defaults to current)')
-    .option('--css <selector>', 'The text of each element the CSS selector matches in the top document (not iframes), blocks separated by --, instead of the whole page')
+    .option('--css <selector>', 'The text of each element the CSS selector matches in the top document (not iframes or shadow roots, though a match\'s own shadow text is read), blocks separated by --, instead of the whole page')
     .option('--attr <name>', 'With --css, each match\'s attribute instead of its text (href and src come back absolute)')
     .option('--grep <pattern>', 'Only the lines that match (a case-insensitive regular expression), after the title line; a long match keeps the 240 characters around it and a long context line its first 120, except --attr values')
     .option('--context <n>', 'Lines kept around each --grep match (default 2)', intOption)

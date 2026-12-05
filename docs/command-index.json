@@ -3310,7 +3310,7 @@
       "name": "text",
       "path": "text",
       "aliases": [],
-      "description": "Print the tab's title and URL, then the text a reader sees on the page and, in Chromium-family browsers, inside its iframes",
+      "description": "Print the tab's title and URL, then the text a reader sees on the page, open shadow roots included, and, in Chromium-family browsers, inside its iframes",
       "args": [],
       "options": [
         {
@@ -3343,7 +3343,7 @@
         },
         {
           "flags": "--css <selector>",
-          "description": "The text of each element the CSS selector matches in the top document (not iframes), blocks separated by --, instead of the whole page",
+          "description": "The text of each element the CSS selector matches in the top document (not iframes or shadow roots, though a match's own shadow text is read), blocks separated by --, instead of the whole page",
           "long": "--css",
           "required": true,
           "optional": false,

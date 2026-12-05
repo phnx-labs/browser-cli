@@ -1,0 +1,34 @@
+<!doctype html>
+<title>Shadow chat</title>
+<h1>Messages</h1>
+<p>Before the chat</p>
+<chat-list>
+  <span slot="heading">Conversations</span>
+  <span>Light text no slot shows</span>
+</chat-list>
+<p>After the chat</p>
+<closed-box></closed-box>
+<iframe srcdoc="<p>Inside the frame</p>"></iframe>
+<script>
+  customElements.define('chat-list', class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' }).innerHTML = `<style>li { color: red }</style>
+        <header><slot name="heading">Fallback heading</slot></header>
+        <ul><li>Alice Example</li><li>Bob Example <unread-badge></unread-badge></li></ul>
+        <p style="display:none">Hidden in shadow</p>`;
+    }
+  });
+  customElements.define('unread-badge', class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' }).innerHTML = '<b>2 unread</b>';
+    }
+  });
+  customElements.define('closed-box', class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'closed' }).innerHTML = 'Closed root text';
+    }
+  });
+</script>

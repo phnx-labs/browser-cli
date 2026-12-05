@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `browser text` reads open shadow roots, in every engine (Chromium over CDP, Firefox, native Arc). Each one's text sits where its host is, with slotted children at their slot, and `text --css` reads the shadow text inside a match. `innerText` skips shadow trees, so on X's chat (`x.com/i/chat`), which renders inside one, `text` printed only the sidebar, the word "Chat" and an unread count, and reading the conversations took an `evaluate` script. Closed shadow roots stay unreadable, and a page with no open shadow root reads exactly as before.
+
 ## 0.2.22
 
 - Native Arc `click` and `type` reach pages that need real input, with Arc still behind the user's apps. `click` sends the pointer events a real click does (pointerdown, mousedown, pointerup, mouseup, click) and focuses the target; before, it sent only `click`, so a Radix dropdown trigger stayed closed on radix-ui.com. `type` runs the browser's `insertText` editing command, so the page receives a trusted `input` event, `maxlength` and input masks apply, and a multi-line insert becomes the editor's own paragraphs; before, it set the value and sent an untrusted event, which fields that accept only trusted input rejected. The value setter remains for fields the command cannot edit, such as appending to an email or number field. Firefox's `type` runs the same expression.

@@ -95,13 +95,21 @@ export function readerText(target: string): string {
     if (root.shadowRoot) { mark(root); find(root.shadowRoot); }
     find(root);
     if (!walk.size) return String(root.innerText ?? root.textContent ?? '');
-    const br = () => { if (out && !/\\n *$/.test(out)) out += '\\n'; };
+    const br = () => { out = out.replace(/ +$/, ''); if (out && !out.endsWith('\\n')) out += '\\n'; };
     const visit = (node) => {
-      if (node.nodeType === 3) { out += node.data.replace(/\\s+/g, ' '); return; }
+      if (node.nodeType === 3) {
+        const style = node.parentElement && getComputedStyle(node.parentElement);
+        if (style && style.visibility !== 'visible') return;
+        if (style && style.whiteSpace.startsWith('pre')) { out += node.data; return; }
+        const text = node.data.replace(/[ \\t\\n\\r\\f]+/g, ' ');
+        out += text.startsWith(' ') && (!out || out.endsWith('\\n')) ? text.slice(1) : text;
+        return;
+      }
       if (node.nodeType === 11) { node.childNodes.forEach(visit); return; }
       if (node.nodeType !== 1 || /^(script|style|template|noscript)$/.test(node.localName)) return;
+      if (node.localName === 'br') { out = out.replace(/ +$/, '') + '\\n'; return; }
       const style = getComputedStyle(node);
-      if (style.display === 'none' || style.visibility === 'hidden') return;
+      if (style.display === 'none') return;
       const block = !style.display.startsWith('inline') && style.display !== 'contents';
       if (block) br();
       if (node.shadowRoot) node.shadowRoot.childNodes.forEach(visit);
@@ -113,7 +121,7 @@ export function readerText(target: string): string {
       if (block) br();
     };
     visit(root);
-    return out.replace(/ *\\n */g, '\\n').replace(/\\n{3,}/g, '\\n\\n').trim();
+    return out.replace(/\\n{3,}/g, '\\n\\n').trim();
   })(${target})`;
 }
 

@@ -59,7 +59,7 @@ import {
   type ReapOptions,
 } from './hygiene.js';
 import { taskMatchesCaller } from './caller-identity.js';
-import { pageText } from './frames.js';
+import { pageText, readerText } from './frames.js';
 import { getRefs, resolveRefToCoords, describeRefs, healRef, type RefOpts, type RefNode, type RefSnapshot, refStillMatches } from './refs.js';
 import { clickAtCoords, coverAt, armClickProbe, clickInDom, hoverAtCoords, scrollAtCoords, typeText, pressKey, focusNode, typeIntoValueInput, chooseNativeOption, nodeOrigin } from './input.js';
 import { assertSecretSite } from './secret-ref.js';
@@ -1741,7 +1741,7 @@ export class BrowserService {
       const read = `JSON.stringify((() => { const css = ${JSON.stringify(select.css)}, attr = ${JSON.stringify(select.attr ?? null)};
         let found; try { found = document.querySelectorAll(css); } catch { throw new Error('Invalid CSS selector ' + JSON.stringify(css)); }
         return { url: location.href, title: document.title, items: Array.from(found, (e) =>
-          attr === null ? String(e.innerText ?? e.textContent ?? '') : typeof e[attr] === 'string' ? e[attr] : String(e.getAttribute(attr) ?? '')) }; })())`;
+          attr === null ? ${readerText('e')} : typeof e[attr] === 'string' ? e[attr] : String(e.getAttribute(attr) ?? '')) }; })())`;
       const page = JSON.parse(String(await this.evaluate(taskId, shortId, read))) as { url: string; title: string; items: string[] };
       if (!page.items.length) throw new Error(`No element matches "${select.css}" on this page.`);
       return plainSpaces(`${page.title ? `${page.title} — ` : ''}${page.url}\n\n${page.items.map((item) => item.trim()).join('\n--\n')}`);
@@ -1750,7 +1750,7 @@ export class BrowserService {
     if (conn.backend === 'arc-native' || conn.backend === 'bidi') {
       // Arc and Firefox read the top document only; iframes are Chromium-family for now.
       const page = JSON.parse(String(await this.evaluate(taskId, shortId,
-        'JSON.stringify({ url: location.href, title: document.title, body: document.body ? document.body.innerText : "" })'))) as { url: string; title: string; body: string };
+        `JSON.stringify({ url: location.href, title: document.title, body: document.body ? ${readerText('document.body')} : "" })`))) as { url: string; title: string; body: string };
       return plainSpaces(`${page.title ? `${page.title} — ` : ''}${page.url}\n\n${page.body.trim()}`);
     }
     requireCdp(conn, 'evaluate');

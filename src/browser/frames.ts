@@ -84,10 +84,40 @@ interface FrameTreeNode {
   childFrames?: FrameTreeNode[];
 }
 
-/**
- * The text a reader sees: the page's innerText, then each iframe's under a
- * `--- iframe <url> ---` line. A frame that cannot be read is skipped.
- */
+/** Page JS for what a reader sees in `target`: innerText, which skips shadow trees, with open shadow roots read in place. */
+export function readerText(target: string): string {
+  return `((root) => {
+    const walk = new Set();
+    let out = '';
+    const mark = (n) => { for (; n && !walk.has(n); n = n.parentNode || n.host) walk.add(n); };
+    const find = (scope) => { for (const el of scope.querySelectorAll('*')) {
+      if (el.shadowRoot) { mark(el); find(el.shadowRoot); } else if (el.localName === 'slot') mark(el); } };
+    if (root.shadowRoot) { mark(root); find(root.shadowRoot); }
+    find(root);
+    if (!walk.size) return String(root.innerText ?? root.textContent ?? '');
+    const br = () => { if (out && !/\\n *$/.test(out)) out += '\\n'; };
+    const visit = (node) => {
+      if (node.nodeType === 3) { out += node.data.replace(/\\s+/g, ' '); return; }
+      if (node.nodeType === 11) { node.childNodes.forEach(visit); return; }
+      if (node.nodeType !== 1 || /^(script|style|template|noscript)$/.test(node.localName)) return;
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden') return;
+      const block = !style.display.startsWith('inline') && style.display !== 'contents';
+      if (block) br();
+      if (node.shadowRoot) node.shadowRoot.childNodes.forEach(visit);
+      else if (node.localName === 'slot') {
+        const assigned = node.assignedNodes();
+        (assigned.length ? assigned : node.childNodes).forEach(visit);
+      } else if (walk.has(node)) node.childNodes.forEach(visit);
+      else out += String(node.innerText ?? node.textContent ?? '');
+      if (block) br();
+    };
+    visit(root);
+    return out.replace(/ *\\n */g, '\\n').replace(/\\n{3,}/g, '\\n\\n').trim();
+  })(${target})`;
+}
+
+/** The page's `readerText`, then each iframe's under a `--- iframe <url> ---` line; an unreadable frame is skipped. */
 export async function pageText(cdp: CDPClient, sessionId: string): Promise<string> {
   const parts: string[] = [];
   for (const scope of await frameScopes(cdp, sessionId)) {
@@ -100,7 +130,7 @@ export async function pageText(cdp: CDPClient, sessionId: string): Promise<strin
       contextId = world.executionContextId;
     }
     const evaluated = await sendToFrame<{ result: { value?: string } }>(cdp, scope, 'Runtime.evaluate', {
-      expression: 'document.body ? document.body.innerText : ""',
+      expression: `document.body ? ${readerText('document.body')} : ""`,
       returnByValue: true,
       ...(contextId ? { contextId } : {}),
     }).catch(() => undefined);

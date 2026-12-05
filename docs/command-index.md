@@ -259,10 +259,10 @@ browser tabs  List tabs open for the current task; --all shows every tab open in
 browser tasks  List all browser tasks
 ```
 
-## text: Print the tab's title and URL, then the text a reader sees on the page and, in Chromium-family browsers, inside its iframes
+## text: Print the tab's title and URL, then the text a reader sees on the page, open shadow roots included, and, in Chromium-family browsers, inside its iframes
 
 ```
-browser text  Print the tab's title and URL, then the text a reader sees on the page and, in Chromium-family browsers, inside its iframes
+browser text  Print the tab's title and URL, then the text a reader sees on the page, open shadow roots included, and, in Chromium-family browsers, inside its iframes
 ```
 
 ## type: Type text into an element named by its ref or its label: `browser type 3 hello`, `browser type "Email" ada@example.com`, or `--text "hello world"`

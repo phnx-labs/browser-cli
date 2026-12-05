@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.23
 
 - `browser text` reads open shadow roots, in every engine (Chromium over CDP, Firefox, native Arc). Each one's text sits where its host is, with slotted children at their slot, and `text --css` reads the shadow text inside a match. `innerText` skips shadow trees, so on X's chat (`x.com/i/chat`), which renders inside one, `text` printed only the sidebar, the word "Chat" and an unread count, and reading the conversations took an `evaluate` script. Closed shadow roots stay unreadable, and a page with no open shadow root reads exactly as before.
 

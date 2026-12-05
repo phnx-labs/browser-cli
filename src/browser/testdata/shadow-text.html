@@ -2,10 +2,15 @@
 <title>Shadow chat</title>
 <h1>Messages</h1>
 <p>Before the chat</p>
-<chat-list>
-  <span slot="heading">Conversations</span>
-  <span>Light text no slot shows</span>
-</chat-list>
+<section>
+  Line one<br>Line two <span style="visibility:hidden">gone <b style="visibility:visible">kept</b></span>
+  <pre>a  b
+  c</pre>
+  <chat-list>
+    <span slot="heading">Conversations</span>
+    <span>Light text no slot shows</span>
+  </chat-list>
+</section>
 <p>After the chat</p>
 <closed-box></closed-box>
 <iframe srcdoc="<p>Inside the frame</p>"></iframe>

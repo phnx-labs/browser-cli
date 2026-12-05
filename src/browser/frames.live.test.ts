@@ -36,7 +36,7 @@ test.skipIf(!chrome)('text reads open shadow roots in document order, with slots
     expect(error).toBe('');
     expect(code).toBe(0);
     expect(JSON.parse(output)).toEqual({
-      text: 'Messages\nBefore the chat\nConversations\nAlice Example\nBob Example 2 unread\nAfter the chat\n\n--- iframe about:srcdoc ---\nInside the frame',
+      text: 'Messages\nBefore the chat\nLine one\nLine two kept\na  b\n  c\nConversations\nAlice Example\nBob Example 2 unread\nAfter the chat\n\n--- iframe about:srcdoc ---\nInside the frame',
       css: 'Conversations\nAlice Example\nBob Example 2 unread',
       plain: 'Messages\n--\nBefore the chat\n--\nAfter the chat',
     });

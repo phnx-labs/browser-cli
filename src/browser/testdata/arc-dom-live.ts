@@ -120,6 +120,7 @@ try {
   assert.deepEqual(await press('tabMore', 'Tab', 'm', 'document.activeElement.id'), ['pressed', ['r2', 'keydown-']], 'Tab from a tabindex=-1 element continues after it, past iframes, disabled fieldsets and unchecked radios');
   assert.deepEqual(await press('tabMore', 'Tab', 'r2', 'document.activeElement.id'), ['pressed', ['c', 'keydown-']], 'Tab visits one radio per group');
   assert.deepEqual(await press('tabShadow', 'Tab', "host.shadowRoot.getElementById('in')", 'document.activeElement.id'), ['unhandled', ['host', 'keydown-']], 'Tab from inside a shadow root is reported, not wrapped to the start');
+  assert.deepEqual(await press('tabMore', 'Tab', 'frames[0]', 'document.activeElement.tagName'), ['unhandled', ['IFRAME', '']], 'Tab from focus inside an iframe is reported, not wrapped to the start');
   assert.deepEqual(await press('popover', 'Escape', '', 'p.matches(":popover-open")'), ['pressed', [false, 'keydown-']], 'Escape hides an open popover');
   assert.deepEqual(await press('modal', 'Escape', 'f', 'd.open'), ['pressed', [false, 'keydown- close+']], 'Escape closes a modal dialog');
   process.stdout.write('arc page expressions: ok\n');

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   arcClickExpression,
   arcFillExpression,
+  arcKeyExpression,
   arcRefsExpression,
   arcScrollExpression,
   parseArcRefsResult,
@@ -25,6 +26,9 @@ describe('native Arc DOM expressions', () => {
     expect(fill).toContain("document.execCommand(next === '' ? 'delete' : 'insertText', false, next)");
     expect(fill).toContain('a\\"b');
     expect(arcScrollExpression(4, -9)).toContain('window.scrollBy(4, -9)');
+    expect(arcKeyExpression('Tab')).toContain('"keyCode":9');
+    expect(arcKeyExpression('Tab')).not.toContain("'keypress'");
+    expect(arcKeyExpression('Enter')).toContain("'keypress'");
   });
 
   test('fails closed on malformed native results', () => {

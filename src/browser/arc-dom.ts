@@ -208,15 +208,19 @@ const ARC_KEY_DEFAULTS: Record<ArcKey, string> = {
     }
     return false;`,
   Tab: `
-    const doc = el ? el.ownerDocument : document;
-    const all = Array.from(doc.querySelectorAll('a[href], area[href], button, input, select, textarea, iframe, summary, [tabindex], [contenteditable=""], [contenteditable=true]'))
-      .filter((n) => n.tabIndex >= 0 && !n.disabled && !(n instanceof HTMLInputElement && n.type === 'hidden') && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden' && !n.closest('[inert]'));
+    if (el && (el.ownerDocument !== document || el.getRootNode() !== document)) return false;
+    const all = Array.from(document.querySelectorAll('a[href], area[href], button, input, select, textarea, summary, [tabindex], [contenteditable=""], [contenteditable=true], [contenteditable=plaintext-only]'))
+      .filter((n) => n.tabIndex >= 0 && !n.matches(':disabled') && !(n instanceof HTMLInputElement && n.type === 'hidden') && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden' && !n.closest('[inert]'))
+      .filter((n) => !(n instanceof HTMLInputElement && n.type === 'radio' && n.name && !n.checked && (n.form || document).querySelector('input[type=radio][name="' + CSS.escape(n.name) + '"]:checked')));
     const order = [...all.filter((n) => n.tabIndex > 0).sort((a, b) => a.tabIndex - b.tabIndex), ...all.filter((n) => n.tabIndex === 0)];
-    const next = order[el ? order.indexOf(el) + 1 : 0];
+    const at = el ? order.indexOf(el) : -1;
+    const next = at >= 0 ? order[at + 1] : el ? order.find((n) => n.tabIndex === 0 && el.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) : order[0];
     if (!next) return false;
     next.focus();
     return true;`,
   Escape: `
+    const popover = Array.from(document.querySelectorAll('[popover=""]:popover-open, [popover=auto]:popover-open')).pop();
+    if (popover) { popover.hidePopover(); return true; }
     const dialog = Array.from(document.querySelectorAll('dialog[open]')).filter((d) => d.matches(':modal')).pop();
     if (dialog && dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
     return true;`,
@@ -233,6 +237,7 @@ export function arcKeyExpression(name: ArcKey): string {
     el = inner;
   }
   if (el === el?.ownerDocument.body) el = null;
+  ${name === 'Enter' ? "if (!el) return 'unhandled';" : ''}
   const key = ${JSON.stringify(key)};
   const target = el || document.body;
   const cancelled = !target.dispatchEvent(new KeyboardEvent('keydown', key)) || ${name === 'Enter' ? "!target.dispatchEvent(new KeyboardEvent('keypress', key))" : 'false'};

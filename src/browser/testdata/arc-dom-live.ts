@@ -26,6 +26,9 @@ const PAGES: Record<string, string> = {
   textarea: `<textarea id="f">a</textarea>`,
   nothing: `<div id="f" tabindex="0">x</div>`,
   tabs: `<input id="a"><input id="h" type="hidden"><button id="x" style="display:none">x</button><a id="b" href="#">b</a><input id="d" disabled><div id="z" tabindex="-1">z</div>`,
+  tabMore: `<input id="a"><div id="m" tabindex="-1">m</div><iframe></iframe><fieldset disabled><input id="fd"></fieldset><input type="radio" name="r" id="r1"><input type="radio" name="r" id="r2" checked><input type="radio" name="r" id="r3"><button id="c">c</button>`,
+  tabShadow: `<div id="host"></div><input id="after"><script>host.attachShadow({ mode: 'open' }).innerHTML = '<input id="in">';</script>`,
+  popover: `<div id="p" popover>pop</div><script>p.showPopover();</script>`,
   tabTrap: `<input id="a"><input id="b"><script>a.addEventListener('keydown', (e) => { if (e.key === 'Tab') e.preventDefault(); });</script>`,
   modal: `<dialog id="d"><input id="f"></dialog><script>d.showModal();</script>`,
   shadow: `<div id="host"></div><script>const r = host.attachShadow({ mode: 'open' }); r.innerHTML = '<form><input id="f"><button>Go</button></form>'; r.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); host.dataset.submitted = 1; });</script>`,
@@ -101,16 +104,23 @@ try {
   assert.deepEqual(await enter('disabledButton', 'f', 'null'), ['unhandled', [null, 'keydown-']], 'a disabled default button submits nothing');
   assert.deepEqual(await enter('composer', 'f', 'f.dataset.sent + f.innerHTML'), ['pressed', ['1hi', 'keydown-']], 'a composer that sends on keydown gets no line break');
   assert.deepEqual(await enter('textarea', '(f.setSelectionRange(1, 1), f)', 'f.value'), ['pressed', ['a\n', 'keydown- input+']], 'a textarea gets a line break');
+  assert.deepEqual(await enter('nothing', 'document.activeElement.blur(), document.body', 'null'), ['unhandled', [null, '']], 'Enter with nothing focused sends nothing');
   assert.deepEqual(await enter('nothing', 'f', 'null'), ['unhandled', [null, 'keydown-']], 'nothing to act on is reported');
   assert.deepEqual(await enter('shadow', "host.shadowRoot.querySelector('input')", 'host.dataset.submitted'), ['pressed', ['1', 'keydown-']], 'focus inside a shadow root is followed');
   const press = async (page: string, key: 'Tab' | 'Escape', focus: string, check: string) => {
     await open(page, focus ? `${focus}.focus()` : '');
-    return [await evaluate(arcKeyExpression(key)), JSON.parse(await state(check) as string)];
+    const result = await evaluate(arcKeyExpression(key));
+    await Bun.sleep(50);
+    return [result, JSON.parse(await state(check) as string)];
   };
   assert.deepEqual(await press('tabs', 'Tab', 'a', 'document.activeElement.id'), ['pressed', ['b', 'keydown-']], 'Tab skips hidden, invisible, disabled and tabindex=-1 elements');
   assert.deepEqual(await press('tabs', 'Tab', '', 'document.activeElement.id'), ['pressed', ['a', 'keydown-']], 'Tab with nothing focused goes to the first field');
   assert.deepEqual(await press('tabs', 'Tab', 'b', 'document.activeElement.id'), ['unhandled', ['b', 'keydown-']], 'Tab past the last element is reported');
   assert.deepEqual(await press('tabTrap', 'Tab', 'a', 'document.activeElement.id'), ['pressed', ['a', 'keydown-']], 'a page that handles Tab itself keeps focus');
+  assert.deepEqual(await press('tabMore', 'Tab', 'm', 'document.activeElement.id'), ['pressed', ['r2', 'keydown-']], 'Tab from a tabindex=-1 element continues after it, past iframes, disabled fieldsets and unchecked radios');
+  assert.deepEqual(await press('tabMore', 'Tab', 'r2', 'document.activeElement.id'), ['pressed', ['c', 'keydown-']], 'Tab visits one radio per group');
+  assert.deepEqual(await press('tabShadow', 'Tab', "host.shadowRoot.getElementById('in')", 'document.activeElement.id'), ['unhandled', ['host', 'keydown-']], 'Tab from inside a shadow root is reported, not wrapped to the start');
+  assert.deepEqual(await press('popover', 'Escape', '', 'p.matches(":popover-open")'), ['pressed', [false, 'keydown-']], 'Escape hides an open popover');
   assert.deepEqual(await press('modal', 'Escape', 'f', 'd.open'), ['pressed', [false, 'keydown- close+']], 'Escape closes a modal dialog');
   process.stdout.write('arc page expressions: ok\n');
 } finally {

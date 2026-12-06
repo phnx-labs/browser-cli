@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Native Arc takes `press Tab` and `press Escape`, from the background like `press Enter`. Tab sends the key to the focused element and, unless the page handles it, moves focus to the next field, button or link in tab order (positive `tabindex` first, skipping hidden, disabled and `tabindex=-1` elements); past the last one it fails and says so. Escape sends the key, which closes menus and popovers that listen for it, and closes an open modal `<dialog>` unless its `cancel` event is cancelled. Arc used to refuse both, and agents switched to `computer key`, which types into whatever app is in front. Shift+Tab and other keys are still refused.
+- Native Arc takes `press Tab` and `press Escape`, from the background like `press Enter`. Tab sends the key to the focused element and, unless the page handles it, moves focus to the next field, button or link in tab order (positive `tabindex` first, skipping hidden, disabled and `tabindex=-1` elements, and unchecked radios in a group with a checked one); from an element Tab skips, such as a `tabindex=-1` target, it continues from that point in the page. Past the last one, or with focus inside a frame or shadow root, it fails and says so. Escape sends the key, which closes menus that listen for it, then hides the open popover or closes the open modal `<dialog>` unless its `cancel` event is cancelled; it always reports success, since a page's own Escape handling cannot be seen. With nothing focused, `press Enter` still fails without sending anything. Arc used to refuse both, and agents switched to `computer key`, which types into whatever app is in front. Shift+Tab and other keys are still refused.
 
 ## 0.2.23
 

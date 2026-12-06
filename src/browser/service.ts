@@ -2856,7 +2856,7 @@ export class BrowserService {
       const shortId = tabHint ? await this.resolveTabHint(conn, task, tabHint) : this.resolveCurrentTab(task);
       if (!(ARC_KEYS as readonly string[]).includes(key)) throw new ArcNativeCapabilityError('press');
       if ((await this.evaluateArcNative(conn, task, shortId, arcKeyExpression(key as ArcKey))) !== 'pressed') {
-        const why = key === 'Tab' ? 'there is no next field, button or link to move focus to' : 'no focused field, editor, button or link acted on it';
+        const why = key === 'Tab' ? 'there is no next field, button or link, or focus is inside a frame or shadow root' : 'no focused field, editor, button or link acted on it';
         throw new ArcNativeCapabilityError('press', `${key} reached the page, but nothing took it: ${why}.\n${arcNextStep('press')}`);
       }
       return this.withSnapshot({}, conn, task, shortId, opts);

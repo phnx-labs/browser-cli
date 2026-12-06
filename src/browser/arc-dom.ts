@@ -208,7 +208,7 @@ const ARC_KEY_DEFAULTS: Record<ArcKey, string> = {
     }
     return false;`,
   Tab: `
-    if (el && (el.ownerDocument !== document || el.getRootNode() !== document)) return false;
+    if (inFrame || (el && el.getRootNode() !== document)) return false;
     const all = Array.from(document.querySelectorAll('a[href], area[href], button, input, select, textarea, summary, [tabindex], [contenteditable=""], [contenteditable=true], [contenteditable=plaintext-only]'))
       .filter((n) => n.tabIndex >= 0 && !n.matches(':disabled') && !(n instanceof HTMLInputElement && n.type === 'hidden') && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden' && !n.closest('[inert]'))
       .filter((n) => !(n instanceof HTMLInputElement && n.type === 'radio' && n.name && !n.checked && (n.form || document).querySelector('input[type=radio][name="' + CSS.escape(n.name) + '"]:checked')));
@@ -236,10 +236,12 @@ export function arcKeyExpression(name: ArcKey): string {
     if (!inner) break;
     el = inner;
   }
+  const focused = el;
+  const inFrame = !!el && el.ownerDocument !== document;
   if (el === el?.ownerDocument.body) el = null;
   ${name === 'Enter' ? "if (!el) return 'unhandled';" : ''}
   const key = ${JSON.stringify(key)};
-  const target = el || document.body;
+  const target = focused || document.body;
   const cancelled = !target.dispatchEvent(new KeyboardEvent('keydown', key)) || ${name === 'Enter' ? "!target.dispatchEvent(new KeyboardEvent('keypress', key))" : 'false'};
   const acted = cancelled || (() => {${ARC_KEY_DEFAULTS[name]}
   })();

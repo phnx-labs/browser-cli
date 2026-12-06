@@ -65,7 +65,9 @@ import { clickAtCoords, coverAt, armClickProbe, clickInDom, hoverAtCoords, scrol
 import { assertSecretSite } from './secret-ref.js';
 import { typeEditorText } from './editor.js';
 import {
-  ARC_ENTER_EXPRESSION,
+  ARC_KEYS,
+  arcKeyExpression,
+  type ArcKey,
   arcClickExpression,
   arcFillExpression,
   arcRefsExpression,
@@ -2852,9 +2854,10 @@ export class BrowserService {
     const { conn, task } = await this.findTask(taskId);
     if (conn.backend === 'arc-native') {
       const shortId = tabHint ? await this.resolveTabHint(conn, task, tabHint) : this.resolveCurrentTab(task);
-      if (key !== 'Enter') throw new ArcNativeCapabilityError('press');
-      if ((await this.evaluateArcNative(conn, task, shortId, ARC_ENTER_EXPRESSION)) !== 'pressed') {
-        throw new ArcNativeCapabilityError('press', `Enter reached the page, but nothing took it: no focused field, editor, button or link acted on it.\n${arcNextStep('press')}`);
+      if (!(ARC_KEYS as readonly string[]).includes(key)) throw new ArcNativeCapabilityError('press');
+      if ((await this.evaluateArcNative(conn, task, shortId, arcKeyExpression(key as ArcKey))) !== 'pressed') {
+        const why = key === 'Tab' ? 'there is no next field, button or link to move focus to' : 'no focused field, editor, button or link acted on it';
+        throw new ArcNativeCapabilityError('press', `${key} reached the page, but nothing took it: ${why}.\n${arcNextStep('press')}`);
       }
       return this.withSnapshot({}, conn, task, shortId, opts);
     }

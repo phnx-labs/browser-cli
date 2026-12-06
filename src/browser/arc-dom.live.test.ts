@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 const chrome = process.env.AGENTS_TEST_CHROME;
 
-test.skipIf(!chrome)('native Arc click, type and Enter behave like real input on the pages that break a value setter', async () => {
+test.skipIf(!chrome)('native Arc click, type and keys behave like real input on the pages that break a value setter', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'browser-arc-dom-'));
   try {
     const child = Bun.spawn([process.execPath, join(import.meta.dir, 'testdata/arc-dom-live.ts'), chrome!], {

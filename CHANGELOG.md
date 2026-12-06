@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Native Arc takes `press Tab` and `press Escape`, from the background like `press Enter`. Tab sends the key to the focused element and, unless the page handles it, moves focus to the next field, button or link in tab order (positive `tabindex` first, skipping hidden, disabled and `tabindex=-1` elements); past the last one it fails and says so. Escape sends the key, which closes menus and popovers that listen for it, and closes an open modal `<dialog>` unless its `cancel` event is cancelled. Arc used to refuse both, and agents switched to `computer key`, which types into whatever app is in front. Shift+Tab and other keys are still refused.
+
 ## 0.2.23
 
 - `browser text` reads open shadow roots, in every engine (Chromium over CDP, Firefox, native Arc). Each one's text sits where its host is, with slotted children at their slot, and `text --css` reads the shadow text inside a match. `innerText` skips shadow trees, so on X's chat (`x.com/i/chat`), which renders inside one, `text` printed only the sidebar, the word "Chat" and an unread count, and reading the conversations took an `evaluate` script. Closed shadow roots stay unreadable, and a page with no open shadow root reads exactly as before.

@@ -186,7 +186,45 @@ export function arcSelectExpression(selector: string, option: string): string {
   return `(${SELECT_OPTION_FN}).call(document.querySelector(${JSON.stringify(selector)}), ${JSON.stringify(option)})`;
 }
 
-export const ARC_ENTER_EXPRESSION = `(() => {
+export const ARC_KEYS = ['Enter', 'Tab', 'Escape'] as const;
+export type ArcKey = (typeof ARC_KEYS)[number];
+
+const ARC_KEY_EVENTS: Record<ArcKey, { key: string; code: string; keyCode: number }> = {
+  Enter: { key: 'Enter', code: 'Enter', keyCode: 13 },
+  Tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
+  Escape: { key: 'Escape', code: 'Escape', keyCode: 27 },
+};
+
+const ARC_KEY_DEFAULTS: Record<ArcKey, string> = {
+  Enter: `
+    const textLike = (f) => f instanceof HTMLInputElement && /^(text|search|email|url|tel|password|number|date|datetime-local|month|week|time)$/.test(f.type);
+    if (!el) return false;
+    if (el instanceof HTMLTextAreaElement || el.isContentEditable) return el.ownerDocument.execCommand('insertLineBreak');
+    if (el.matches('button, input[type=submit], input[type=reset], input[type=button], input[type=image], a[href], summary')) { el.click(); return true; }
+    if (textLike(el) && el.form) {
+      const submit = el.form.querySelector('button:not([type]), button[type=submit], input[type=submit], input[type=image]');
+      if (submit) { if (submit.disabled) return false; el.form.requestSubmit(submit); return true; }
+      if (Array.from(el.form.elements).filter(textLike).length === 1) { el.form.requestSubmit(); return true; }
+    }
+    return false;`,
+  Tab: `
+    const doc = el ? el.ownerDocument : document;
+    const all = Array.from(doc.querySelectorAll('a[href], area[href], button, input, select, textarea, iframe, summary, [tabindex], [contenteditable=""], [contenteditable=true]'))
+      .filter((n) => n.tabIndex >= 0 && !n.disabled && !(n instanceof HTMLInputElement && n.type === 'hidden') && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden' && !n.closest('[inert]'));
+    const order = [...all.filter((n) => n.tabIndex > 0).sort((a, b) => a.tabIndex - b.tabIndex), ...all.filter((n) => n.tabIndex === 0)];
+    const next = order[el ? order.indexOf(el) + 1 : 0];
+    if (!next) return false;
+    next.focus();
+    return true;`,
+  Escape: `
+    const dialog = Array.from(document.querySelectorAll('dialog[open]')).filter((d) => d.matches(':modal')).pop();
+    if (dialog && dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+    return true;`,
+};
+
+export function arcKeyExpression(name: ArcKey): string {
+  const key = { ...ARC_KEY_EVENTS[name], which: ARC_KEY_EVENTS[name].keyCode, bubbles: true, cancelable: true, composed: true };
+  return `(() => {
   let el = document.activeElement;
   for (;;) {
     let inner = null;
@@ -194,25 +232,16 @@ export const ARC_ENTER_EXPRESSION = `(() => {
     if (!inner) break;
     el = inner;
   }
-  if (!el || el === el.ownerDocument.body) return 'unhandled';
-  const key = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
-  let acted = !el.dispatchEvent(new KeyboardEvent('keydown', key)) || !el.dispatchEvent(new KeyboardEvent('keypress', key));
-  if (!acted) {
-    const textLike = (f) => f instanceof HTMLInputElement && /^(text|search|email|url|tel|password|number|date|datetime-local|month|week|time)$/.test(f.type);
-    if (el instanceof HTMLTextAreaElement || el.isContentEditable) {
-      acted = el.ownerDocument.execCommand('insertLineBreak');
-    } else if (el.matches('button, input[type=submit], input[type=reset], input[type=button], input[type=image], a[href], summary')) {
-      el.click();
-      acted = true;
-    } else if (textLike(el) && el.form) {
-      const submit = el.form.querySelector('button:not([type]), button[type=submit], input[type=submit], input[type=image]');
-      if (submit) { acted = !submit.disabled; if (acted) el.form.requestSubmit(submit); }
-      else if (Array.from(el.form.elements).filter(textLike).length === 1) { el.form.requestSubmit(); acted = true; }
-    }
-  }
-  el.dispatchEvent(new KeyboardEvent('keyup', key));
+  if (el === el?.ownerDocument.body) el = null;
+  const key = ${JSON.stringify(key)};
+  const target = el || document.body;
+  const cancelled = !target.dispatchEvent(new KeyboardEvent('keydown', key)) || ${name === 'Enter' ? "!target.dispatchEvent(new KeyboardEvent('keypress', key))" : 'false'};
+  const acted = cancelled || (() => {${ARC_KEY_DEFAULTS[name]}
+  })();
+  (el && el.isConnected ? el : target).dispatchEvent(new KeyboardEvent('keyup', key));
   return acted ? 'pressed' : 'unhandled';
 })()`;
+}
 
 export function arcScrollExpression(deltaX: number, deltaY: number): string {
   return `(() => { window.scrollBy(${JSON.stringify(deltaX)}, ${JSON.stringify(deltaY)}); return true; })()`;

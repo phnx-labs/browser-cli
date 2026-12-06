@@ -2,12 +2,12 @@ import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CDPClient } from '../cdp.js';
-import { ARC_ENTER_EXPRESSION, arcClickExpression, arcFillExpression } from '../arc-dom.js';
+import { arcClickExpression, arcFillExpression, arcKeyExpression } from '../arc-dom.js';
 
 const directory = process.env.AGENTS_HOME!;
 const LOG = `<script>
 window.log = [];
-for (const t of ['pointerdown', 'mousedown', 'click', 'input', 'submit', 'keydown'])
+for (const t of ['pointerdown', 'mousedown', 'click', 'input', 'submit', 'keydown', 'close'])
   document.addEventListener(t, (e) => log.push(t + (e.isTrusted ? '+' : '-')), true);
 </script>`;
 const PAGES: Record<string, string> = {
@@ -25,6 +25,9 @@ const PAGES: Record<string, string> = {
   composer: `<div id="f" contenteditable="true">hi</div><script>f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); f.dataset.sent = 1; } });</script>`,
   textarea: `<textarea id="f">a</textarea>`,
   nothing: `<div id="f" tabindex="0">x</div>`,
+  tabs: `<input id="a"><input id="h" type="hidden"><button id="x" style="display:none">x</button><a id="b" href="#">b</a><input id="d" disabled><div id="z" tabindex="-1">z</div>`,
+  tabTrap: `<input id="a"><input id="b"><script>a.addEventListener('keydown', (e) => { if (e.key === 'Tab') e.preventDefault(); });</script>`,
+  modal: `<dialog id="d"><input id="f"></dialog><script>d.showModal();</script>`,
   shadow: `<div id="host"></div><script>const r = host.attachShadow({ mode: 'open' }); r.innerHTML = '<form><input id="f"><button>Go</button></form>'; r.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); host.dataset.submitted = 1; });</script>`,
 };
 const pageUrl = (page: string) => `data:text/html,${encodeURIComponent(`<!doctype html>${LOG}${PAGES[page]}
@@ -90,7 +93,7 @@ try {
 
   const enter = async (page: string, focus: string, check: string) => {
     await open(page, `${focus}.focus()`);
-    return [await evaluate(ARC_ENTER_EXPRESSION), JSON.parse(await state(check) as string)];
+    return [await evaluate(arcKeyExpression('Enter')), JSON.parse(await state(check) as string)];
   };
   assert.deepEqual(await enter('typeButton', 'f', 'f.dataset.clicked'), ['pressed', ['1', 'keydown- click-']], 'Enter clicks a type=button button');
   assert.deepEqual(await enter('implicit', 'f', 'null'), ['pressed', [null, 'keydown- submit+']], 'a lone field submits its form');
@@ -100,6 +103,15 @@ try {
   assert.deepEqual(await enter('textarea', '(f.setSelectionRange(1, 1), f)', 'f.value'), ['pressed', ['a\n', 'keydown- input+']], 'a textarea gets a line break');
   assert.deepEqual(await enter('nothing', 'f', 'null'), ['unhandled', [null, 'keydown-']], 'nothing to act on is reported');
   assert.deepEqual(await enter('shadow', "host.shadowRoot.querySelector('input')", 'host.dataset.submitted'), ['pressed', ['1', 'keydown-']], 'focus inside a shadow root is followed');
+  const press = async (page: string, key: 'Tab' | 'Escape', focus: string, check: string) => {
+    await open(page, focus ? `${focus}.focus()` : '');
+    return [await evaluate(arcKeyExpression(key)), JSON.parse(await state(check) as string)];
+  };
+  assert.deepEqual(await press('tabs', 'Tab', 'a', 'document.activeElement.id'), ['pressed', ['b', 'keydown-']], 'Tab skips hidden, invisible, disabled and tabindex=-1 elements');
+  assert.deepEqual(await press('tabs', 'Tab', '', 'document.activeElement.id'), ['pressed', ['a', 'keydown-']], 'Tab with nothing focused goes to the first field');
+  assert.deepEqual(await press('tabs', 'Tab', 'b', 'document.activeElement.id'), ['unhandled', ['b', 'keydown-']], 'Tab past the last element is reported');
+  assert.deepEqual(await press('tabTrap', 'Tab', 'a', 'document.activeElement.id'), ['pressed', ['a', 'keydown-']], 'a page that handles Tab itself keeps focus');
+  assert.deepEqual(await press('modal', 'Escape', 'f', 'd.open'), ['pressed', [false, 'keydown- close+']], 'Escape closes a modal dialog');
   process.stdout.write('arc page expressions: ok\n');
 } finally {
   clearTimeout(deadline);

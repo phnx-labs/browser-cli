@@ -19,6 +19,7 @@ const spec = JSON.parse(readFileSync(join(BENCH, 'tasks.json'), 'utf8')) as {
   isolationSuffix: string;
   tasks: { id: string; host: string; prompt: string; marks: string[] }[];
   isolation: string[];
+  blocked: { id: string; url: string }[];
 };
 
 function chromeBinary(): string {
@@ -438,6 +439,63 @@ async function check(opts: Record<string, string>) {
   }
 }
 
+const BLOCK_PAGE =
+  /access denied|access (is )?temporarily restricted|access to this page has been denied|request blocked|you have been blocked|robot or human\?|bot or not\?|press (&|and) hold|verify (that )?you are (a )?(real user|human)|confirm (that )?you are a real user|humans only|your browsing activity has been paused|just a moment\.\.\.|attention required|unusual activity from your (device|network)|pardon our interruption/i;
+
+async function blocked(opts: Record<string, string>) {
+  const runs = Number(opts.runs ?? 3);
+  const settleMs = Number(opts.settle ?? 10) * 1000;
+  const sites = opts.sites ? spec.blocked.filter((s) => opts.sites.split(',').includes(s.id)) : spec.blocked;
+  const lanes = opts.lane ? [opts.lane] : ['fresh', ...(opts.profile ? ['own'] : [])];
+  if (lanes.includes('own') && !opts.profile) throw new Error('the own lane needs --profile <name>: a browser profile you use, signed in');
+  const outDir = resolve(opts.out ?? join(BENCH, 'results', new Date().toISOString().slice(0, 10), 'blocked'));
+  const cli = TOOLS['browser-cli'];
+  const toolVersion = cli.version();
+  for (let trial = 1; trial <= runs; trial++)
+    for (const site of sites)
+      for (const lane of lanes) {
+        const file = join(outDir, lane, `${site.id}-${trial}.json`);
+        if (existsSync(file)) continue;
+        const id = `b${Date.now().toString(36)}`;
+        const task = `blocked-${site.id}-${trial}`;
+        let chrome: Awaited<ReturnType<typeof launchChrome>> | undefined;
+        try {
+          let run: (args: string[]) => string;
+          let browser: string;
+          if (lane === 'fresh') {
+            chrome = await launchChrome(join(RUNS, `${id}-chrome`));
+            const ctx = prepare(cli, id, chrome.port);
+            run = (args) => sh([join(ctx.bin, cli.cmd), ...args]);
+            browser = `fresh headless ${chromeVersion()}`;
+          } else {
+            run = (args) => sh([cli.real(), ...args]);
+            browser = opts.label ?? `profile ${opts.profile}`;
+          }
+          const started = run(['start', ...(lane === 'own' ? ['-p', opts.profile] : []), '--task', task, '--url', site.url]);
+          await Bun.sleep(settleMs);
+          const text = run(['text', '--task', task]);
+          run(['done', '--task', task]);
+          const head = text.split('\n')[0] ?? '';
+          const neverAnswered = /^Could not open /m.test(started);
+          const opened = neverAnswered || / — (https?|chrome-error):\/\//.test(head) || /^https?:\/\/\S+$/.test(head);
+          const unreachable = neverAnswered || head.includes('chrome-error://');
+          const match = `${head}\n${text.slice(0, 2500)}`.match(BLOCK_PAGE);
+          const record = {
+            kind: 'blocked', lane, site: site.id, url: site.url, trial, browser, toolVersion,
+            blocked: unreachable || !!match,
+            reason: unreachable ? 'page did not load' : (match?.[0] ?? null),
+            page: (neverAnswered ? started.match(/^Could not open .*$/m)![0] : head).slice(0, 200), textChars: text.length, at: new Date().toISOString(),
+          };
+          save(outDir, file, record, opened ? null : `no page: ${(head || started).slice(0, 200)}`);
+          console.log(`${lane} ${site.id} #${trial}: ${record.blocked ? `BLOCKED (${record.reason})` : 'loaded'} ${head.slice(0, 80)}`);
+        } finally {
+          reap(id);
+          chrome?.stop();
+          if (chrome) rmSync(chrome.dir, { recursive: true, force: true });
+        }
+      }
+}
+
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
 
 function summary(opts: Record<string, string>) {
@@ -472,6 +530,24 @@ function summary(opts: Record<string, string>) {
       );
     }
   }
+  const blockedRuns = readResults(join(root, 'blocked'));
+  if (blockedRuns.length) {
+    const lanes = [...new Set(blockedRuns.map((r) => r.lane))];
+    lines.push('', `| Site | ${lanes.map((l) => `${l}: blocked`).join(' | ')} |`, `|---|${lanes.map(() => '---:|').join('')}`);
+    for (const site of spec.blocked.map((s) => s.id)) {
+      const cells = lanes.map((lane) => {
+        const rs = blockedRuns.filter((r) => r.site === site && r.lane === lane);
+        return rs.length ? `${rs.filter((r) => r.blocked).length}/${rs.length}` : '';
+      });
+      if (cells.some(Boolean)) lines.push(`| ${site} | ${cells.join(' | ')} |`);
+    }
+    for (const lane of lanes) {
+      const rs = blockedRuns.filter((r) => r.lane === lane);
+      const sitesSeen = [...new Set(rs.map((r) => r.site))];
+      const loadedEveryTime = sitesSeen.filter((s) => rs.filter((r) => r.site === s).every((r) => !r.blocked));
+      lines.push('', `${lane} (${rs[0].browser}): loaded on every run at ${loadedEveryTime.length} of ${sitesSeen.length} sites; ${rs.filter((r) => r.blocked).length} of ${rs.length} page loads blocked.`);
+    }
+  }
   const spent = [...suiteRuns.map((r) => r.costUsd ?? 0), ...iso.flatMap((r) => r.agents.map((a: any) => a.costUsd ?? 0))].reduce((a, b) => a + b, 0);
   lines.push('', `Runs: ${suiteRuns.length} suite, ${iso.length} isolation trials. Model spend reported by Claude Code: $${spent.toFixed(2)}.`);
   const text = lines.join('\n');
@@ -486,8 +562,9 @@ mkdirSync(WORK, { recursive: true });
 if (command === 'suite') await suite(opts);
 else if (command === 'isolation') await isolation(opts);
 else if (command === 'check') await check(opts);
+else if (command === 'blocked') await blocked(opts);
 else if (command === 'summary') summary(opts);
 else {
-  console.log('Usage: bun bench/run.ts check|suite|isolation|summary [--tools a,b] [--runs n] [--tasks a,b] [--out dir]');
+  console.log('Usage: bun bench/run.ts check|suite|isolation|blocked|summary [--tools a,b] [--runs n] [--tasks a,b] [--sites a,b] [--profile name] [--lane fresh|own] [--out dir]');
   process.exit(command ? 1 : 0);
 }

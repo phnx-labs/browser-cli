@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "crunchbase",
+  "url": "https://www.crunchbase.com/organization/openai",
+  "trial": 1,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "Just a moment...",
+  "page": "Just a moment... — https://www.crunchbase.com/organization/openai",
+  "textChars": 181,
+  "at": "2026-12-09T20:49:05.862Z"
+}

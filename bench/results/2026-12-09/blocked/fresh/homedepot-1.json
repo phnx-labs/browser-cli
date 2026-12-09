@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "homedepot",
+  "url": "https://www.homedepot.com/s/drill",
+  "trial": 1,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "Error Page — https://www.homedepot.com/s/drill",
+  "textChars": 203,
+  "at": "2026-12-09T20:45:04.896Z"
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "own",
+  "site": "indeed",
+  "url": "https://www.indeed.com/jobs?q=engineer&l=San+Francisco",
+  "trial": 1,
+  "browser": "headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "Now Hiring: 9,000 Engineer Jobs in San Francisco, CA | Indeed — https://www.indeed.com/jobs?q=engineer&l=San+Francisco&vjk=349b5fd5ca79bac7",
+  "textChars": 13260,
+  "at": "2026-12-09T20:46:09.711Z"
+}

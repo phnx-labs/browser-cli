@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "own",
+  "site": "target",
+  "url": "https://www.target.com/s?searchTerm=laptop",
+  "trial": 1,
+  "browser": "headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "\"laptop\" : Target — https://www.target.com/s?searchTerm=laptop",
+  "textChars": 10905,
+  "at": "2026-12-09T20:44:51.714Z"
+}

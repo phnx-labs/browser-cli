@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "own",
+  "site": "booking",
+  "url": "https://www.booking.com/",
+  "trial": 2,
+  "browser": "headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "Booking.com | Official site | The best hotels, flights, car rentals & accommodations — https://www.booking.com/",
+  "textChars": 17542,
+  "at": "2026-12-09T20:57:11.441Z"
+}

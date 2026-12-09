@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "own",
+  "site": "zillow",
+  "url": "https://www.zillow.com/homes/San-Francisco,-CA_rb/",
+  "trial": 3,
+  "browser": "headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "San Francisco CA Real Estate - San Francisco CA Homes For Sale | Zillow — https://www.zillow.com/homes/San-Francisco,-CA_rb/",
+  "textChars": 90521,
+  "at": "2026-12-09T21:04:25.420Z"
+}

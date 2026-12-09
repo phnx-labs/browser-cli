@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "booking",
+  "url": "https://www.booking.com/",
+  "trial": 3,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "Booking.com | Official site | The best hotels, flights, car rentals & accommodations — https://www.booking.com/?chal_t=1796850374918&force_referer=",
+  "textChars": 16968,
+  "at": "2026-12-09T21:06:26.750Z"
+}

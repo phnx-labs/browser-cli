@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "own",
+  "site": "nike",
+  "url": "https://www.nike.com/w/mens-shoes-nik1zy7ok",
+  "trial": 3,
+  "browser": "headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "Men's Shoes & Sneakers. Nike.com — https://www.nike.com/w/mens-shoes-nik1zy7ok",
+  "textChars": 11220,
+  "at": "2026-12-09T21:01:47.948Z"
+}

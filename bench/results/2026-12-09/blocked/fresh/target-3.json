@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "target",
+  "url": "https://www.target.com/s?searchTerm=laptop",
+  "trial": 3,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "Press & hold",
+  "page": "https://www.target.com/s?searchTerm=laptop",
+  "textChars": 2017,
+  "at": "2026-12-09T21:03:13.544Z"
+}

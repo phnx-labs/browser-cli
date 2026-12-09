@@ -11,8 +11,11 @@ bash bench/setup.sh                    # installs dependencies, builds browser-c
 bun bench/run.ts check                 # no model: each tool opens a page in a fresh headless Chrome and the grader reads it
 bun bench/run.ts suite --runs 5        # 8 tasks x 5 runs per tool, interleaved
 bun bench/run.ts isolation --runs 10   # three agents at once in one browser, 10 trials per tool
+bun bench/run.ts blocked --profile <name> --runs 3   # no model: 20 sites that block bots, in a fresh headless Chrome and in your own browser
 bun bench/run.ts summary               # tables from bench/results/<date>/
 ```
+
+The blocked-sites test (`blocked`) asks whether a site lets a browser in at all, before any agent acts. Each site in `blocked` in [`tasks.json`](tasks.json) is opened by browser-cli twice per run: in the `fresh` lane, a new headless Chrome with its own empty user-data-dir (the browser every tool gets in the runs below, and the one most agent tools start by default), and in the `own` lane, the browser profile `--profile` names, which should be a browser you browse in. Run both lanes from one network, so the only difference is the browser. After the page settles (`--settle`, 10 seconds by default) the grader reads the page's title and text: it counts the load as blocked when the site never answered (`Could not open … no response`) or the tab ended on `chrome-error://` or the page matches a bot wall (`BLOCK_PAGE` in [`run.ts`](run.ts): "Access Denied", "Press & Hold", "Just a moment...", "Request blocked" and the like). No model is called, so it costs nothing. A load that never opened a page goes to `errors/` and runs again. `--label` names the own browser in the records (the profile name otherwise). `--lane fresh` or `--lane own` runs one lane, so the two can run on different machines of one network.
 
 How a run works:
 

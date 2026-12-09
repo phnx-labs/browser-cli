@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "united",
+  "url": "https://www.united.com/en/us",
+  "trial": 2,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "page did not load",
+  "page": "Could not open https://www.united.com/en/us: net::ERR_HTTP2_PROTOCOL_ERROR.",
+  "textChars": 124,
+  "at": "2026-12-09T21:10:04.226Z"
+}

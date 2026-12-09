@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "southwest",
+  "url": "https://www.southwest.com/",
+  "trial": 2,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "Southwest Airlines | Airline Tickets and Low Fares — https://www.southwest.com/",
+  "textChars": 4596,
+  "at": "2026-12-09T20:50:46.044Z"
+}

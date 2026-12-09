@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "own",
+  "site": "zillow",
+  "url": "https://www.zillow.com/homes/San-Francisco,-CA_rb/",
+  "trial": 1,
+  "browser": "headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "Access to this page has been denied",
+  "page": "Access to this page has been denied — https://www.zillow.com/homes/San-Francisco,-CA_rb/",
+  "textChars": 965,
+  "at": "2026-12-09T20:45:43.953Z"
+}

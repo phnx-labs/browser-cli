@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "kayak",
+  "url": "https://www.kayak.com/flights/SFO-JFK/2026-12-17",
+  "trial": 1,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "verify that you are a real user",
+  "page": "Please verify that you are a real user — https://www.kayak.com/sitecaptcha.html?out=%2Fflights%2FSFO-JFK%2F2026-12-17",
+  "textChars": 455,
+  "at": "2026-12-09T20:46:50.813Z"
+}

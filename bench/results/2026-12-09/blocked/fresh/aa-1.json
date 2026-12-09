@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "aa",
+  "url": "https://www.aa.com/",
+  "trial": 1,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "Access Denied",
+  "page": "Access Denied — https://www.aa.com/",
+  "textChars": 227,
+  "at": "2026-12-09T20:41:04.757Z"
+}

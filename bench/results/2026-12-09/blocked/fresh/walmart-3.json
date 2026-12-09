@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "walmart",
+  "url": "https://www.walmart.com/search?q=laptop",
+  "trial": 3,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "Robot or human?",
+  "page": "Robot or human? — https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWxhcHRvcA==&uuid=d803658a-f413-11f1-a5e8-fb8929a702dc&vid=&g=b",
+  "textChars": 1273,
+  "at": "2026-12-09T21:02:41.175Z"
+}

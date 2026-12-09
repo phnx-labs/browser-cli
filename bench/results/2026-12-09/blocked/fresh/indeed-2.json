@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "indeed",
+  "url": "https://www.indeed.com/jobs?q=engineer&l=San+Francisco",
+  "trial": 2,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "Request Blocked",
+  "page": "Blocked - Indeed.com — https://www.indeed.com/jobs?q=engineer&l=San+Francisco",
+  "textChars": 489,
+  "at": "2026-12-09T20:55:09.649Z"
+}

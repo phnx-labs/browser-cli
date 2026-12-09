@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "delta",
+  "url": "https://www.delta.com/",
+  "trial": 3,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "Access Denied",
+  "page": "Access Denied — https://www.delta.com/",
+  "textChars": 142,
+  "at": "2026-12-09T20:58:46.366Z"
+}

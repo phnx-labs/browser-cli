@@ -73,5 +73,87 @@
     "books",
     "pizza",
     "saucedemo"
+  ],
+  "blocked": [
+    {
+      "id": "delta",
+      "url": "https://www.delta.com/"
+    },
+    {
+      "id": "united",
+      "url": "https://www.united.com/en/us"
+    },
+    {
+      "id": "aa",
+      "url": "https://www.aa.com/"
+    },
+    {
+      "id": "southwest",
+      "url": "https://www.southwest.com/"
+    },
+    {
+      "id": "ticketmaster",
+      "url": "https://www.ticketmaster.com/"
+    },
+    {
+      "id": "stubhub",
+      "url": "https://www.stubhub.com/"
+    },
+    {
+      "id": "nike",
+      "url": "https://www.nike.com/w/mens-shoes-nik1zy7ok"
+    },
+    {
+      "id": "bestbuy",
+      "url": "https://www.bestbuy.com/site/searchpage.jsp?st=laptop"
+    },
+    {
+      "id": "walmart",
+      "url": "https://www.walmart.com/search?q=laptop"
+    },
+    {
+      "id": "target",
+      "url": "https://www.target.com/s?searchTerm=laptop"
+    },
+    {
+      "id": "homedepot",
+      "url": "https://www.homedepot.com/s/drill"
+    },
+    {
+      "id": "zillow",
+      "url": "https://www.zillow.com/homes/San-Francisco,-CA_rb/"
+    },
+    {
+      "id": "indeed",
+      "url": "https://www.indeed.com/jobs?q=engineer&l=San+Francisco"
+    },
+    {
+      "id": "glassdoor",
+      "url": "https://www.glassdoor.com/Job/index.htm"
+    },
+    {
+      "id": "kayak",
+      "url": "https://www.kayak.com/flights/SFO-JFK/2026-12-17"
+    },
+    {
+      "id": "expedia",
+      "url": "https://www.expedia.com/"
+    },
+    {
+      "id": "booking",
+      "url": "https://www.booking.com/"
+    },
+    {
+      "id": "airbnb",
+      "url": "https://www.airbnb.com/s/New-York/homes"
+    },
+    {
+      "id": "g2",
+      "url": "https://www.g2.com/categories/crm"
+    },
+    {
+      "id": "crunchbase",
+      "url": "https://www.crunchbase.com/organization/openai"
+    }
   ]
 }

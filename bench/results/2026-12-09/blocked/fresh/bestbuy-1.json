@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "bestbuy",
+  "url": "https://www.bestbuy.com/site/searchpage.jsp?st=laptop",
+  "trial": 1,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "laptop - Best Buy — https://www.bestbuy.com/site/searchpage.jsp?st=laptop",
+  "textChars": 4183,
+  "at": "2026-12-09T20:43:37.734Z"
+}

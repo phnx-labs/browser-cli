@@ -1,6 +1,30 @@
 # Benchmarks
 
-How browser-cli compares with other browser tools for coding agents, measured as turns, wall time, tokens and cost per task. Every number on this page comes from a record under [`bench/results/`](../../bench/results/), and [`bench/`](../../bench/README.md) reruns it.
+How browser-cli compares with other browser tools for coding agents, measured as turns, wall time, tokens and cost per task, and which sites let an agent's browser in at all. Every number on this page comes from a record under [`bench/results/`](../../bench/results/), and [`bench/`](../../bench/README.md) reruns it.
+
+## 2026-12-09: 20 sites that block bots, a fresh browser against your own
+
+Before an agent can do anything on a site, the site has to let its browser in. Most agent tools start a fresh headless browser, and many large sites turn those away. This run opened 20 such sites with browser-cli 0.2.24 (6f8bae8) in two browsers on the same home network and IP: a fresh headless Chrome for Testing 159.0.8154.6 with an empty user-data-dir, new for every load (the `fresh` lane, the kind of browser every tool gets in the task runs below), and a headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history (the `own` lane). Three loads per site per browser, 10 seconds to settle, no model. A load counts as blocked when the site never answered or the page is a bot wall. Records in [`bench/results/2026-12-09/blocked/`](../../bench/results/2026-12-09/blocked/); `bun bench/run.ts blocked` reruns it ([how](../../bench/README.md)).
+
+| | Sites loaded on every run | Page loads blocked |
+|---|---:|---:|
+| Fresh headless Chrome | 6 of 20 | 42 of 60 |
+| **Your own browser** | **19 of 20** | **1 of 60** |
+
+| Site | Fresh headless Chrome | Your own browser |
+|---|---|---|
+| Delta, American Airlines | blocked 3/3: "Access Denied" | loaded 3/3 |
+| United | blocked 3/3: no response within 30 s | loaded 3/3 |
+| Ticketmaster | blocked 3/3: "Your Browsing Activity Has Been Paused" | loaded 3/3 |
+| StubHub, G2 | blocked 3/3: "Access temporarily restricted" | loaded 3/3 |
+| Walmart, Target | blocked 3/3: "Robot or human?", "Press & hold" | loaded 3/3 |
+| Indeed | blocked 3/3: "Request Blocked" | loaded 3/3 |
+| Glassdoor, Crunchbase | blocked 3/3: "Just a moment..." | loaded 3/3 |
+| Kayak, Expedia | blocked 3/3: "verify that you are a real user", "Bot or Not?" | loaded 3/3 |
+| Zillow | blocked 3/3: "Access to this page has been denied" | blocked 1/3, loaded 2/3 |
+| Southwest, Nike, Best Buy, Home Depot, Booking.com, Airbnb | loaded 3/3 | loaded 3/3 |
+
+What it does not show: that an agent finishes a task on these sites, only that the page it starts from opens. Home Depot showed the fresh browser an "Error Page" each time, which the grader counts as loaded because it is not a recognisable bot wall. The other tools in this page's tables can also attach to a browser you run (`BU_CDP_URL`, `AGENT_BROWSER_CDP`); what this measures is the browser, and browser-cli's default is the one you already use. Sites change their defences often, so these numbers hold for this date.
 
 ## 2026-11-27: browser-cli 0.2.18 against each tool's latest release
 

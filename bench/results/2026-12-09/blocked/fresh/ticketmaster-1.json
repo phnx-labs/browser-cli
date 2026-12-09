@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "ticketmaster",
+  "url": "https://www.ticketmaster.com/",
+  "trial": 1,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "Your Browsing Activity Has Been Paused",
+  "page": "Your Browsing Activity Has Been Paused — https://www.ticketmaster.com/",
+  "textChars": 395,
+  "at": "2026-12-09T20:42:02.601Z"
+}

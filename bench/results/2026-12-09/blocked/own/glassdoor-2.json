@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "own",
+  "site": "glassdoor",
+  "url": "https://www.glassdoor.com/Job/index.htm",
+  "trial": 2,
+  "browser": "headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "Recommended Jobs For You | Glassdoor Job Search — https://www.glassdoor.com/Job/index.htm",
+  "textChars": 1093,
+  "at": "2026-12-09T20:55:49.649Z"
+}

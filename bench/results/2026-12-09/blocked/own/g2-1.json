@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "own",
+  "site": "g2",
+  "url": "https://www.g2.com/categories/crm",
+  "trial": 1,
+  "browser": "headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "Best CRM Software: User Reviews from December 2026 — https://www.g2.com/categories/crm",
+  "textChars": 51485,
+  "at": "2026-12-09T20:48:52.457Z"
+}

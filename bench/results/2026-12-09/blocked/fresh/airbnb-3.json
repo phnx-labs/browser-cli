@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "airbnb",
+  "url": "https://www.airbnb.com/s/New-York/homes",
+  "trial": 3,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": false,
+  "reason": null,
+  "page": "Airbnb | New York City - Vacation Rentals & Places to Stay - New York — https://www.airbnb.com/s/New-York/homes",
+  "textChars": 10078,
+  "at": "2026-12-09T21:06:55.025Z"
+}

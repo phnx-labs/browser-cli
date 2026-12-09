@@ -1,0 +1,14 @@
+{
+  "kind": "blocked",
+  "lane": "fresh",
+  "site": "glassdoor",
+  "url": "https://www.glassdoor.com/Job/index.htm",
+  "trial": 3,
+  "browser": "fresh headless Google Chrome for Testing 159.0.8154.6",
+  "toolVersion": "0.2.24 (6f8bae8)",
+  "blocked": true,
+  "reason": "Just a moment...",
+  "page": "Just a moment... — https://www.glassdoor.com/Job/index.htm",
+  "textChars": 933,
+  "at": "2026-12-09T21:05:04.972Z"
+}

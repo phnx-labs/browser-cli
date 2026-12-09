@@ -447,6 +447,7 @@ async function blocked(opts: Record<string, string>) {
   const settleMs = Number(opts.settle ?? 10) * 1000;
   const sites = opts.sites ? spec.blocked.filter((s) => opts.sites.split(',').includes(s.id)) : spec.blocked;
   const lanes = opts.lane ? [opts.lane] : ['fresh', ...(opts.profile ? ['own'] : [])];
+  if (lanes.some((l) => l !== 'fresh' && l !== 'own')) throw new Error(`--lane is fresh or own, not ${opts.lane}`);
   if (lanes.includes('own') && !opts.profile) throw new Error('the own lane needs --profile <name>: a browser profile you use, signed in');
   const outDir = resolve(opts.out ?? join(BENCH, 'results', new Date().toISOString().slice(0, 10), 'blocked'));
   const cli = TOOLS['browser-cli'];
@@ -459,8 +460,8 @@ async function blocked(opts: Record<string, string>) {
         const id = `b${Date.now().toString(36)}`;
         const task = `blocked-${site.id}-${trial}`;
         let chrome: Awaited<ReturnType<typeof launchChrome>> | undefined;
+        let run: ((args: string[]) => string) | undefined;
         try {
-          let run: (args: string[]) => string;
           let browser: string;
           if (lane === 'fresh') {
             chrome = await launchChrome(join(RUNS, `${id}-chrome`));
@@ -474,10 +475,13 @@ async function blocked(opts: Record<string, string>) {
           const started = run(['start', ...(lane === 'own' ? ['-p', opts.profile] : []), '--task', task, '--url', site.url]);
           await Bun.sleep(settleMs);
           const text = run(['text', '--task', task]);
-          run(['done', '--task', task]);
           const head = text.split('\n')[0] ?? '';
           const neverAnswered = /^Could not open /m.test(started);
-          const opened = neverAnswered || / — (https?|chrome-error):\/\//.test(head) || /^https?:\/\/\S+$/.test(head);
+          const pageUrl = head.match(/(?:^| — )((?:https?|chrome-error):\/\/\S+)$/)?.[1];
+          const siteHost = new URL(site.url).hostname.replace(/^www\./, '');
+          const pageHost = pageUrl?.startsWith('http') ? new URL(pageUrl).hostname : '';
+          const onSite = pageHost === siteHost || pageHost.endsWith(`.${siteHost}`);
+          const opened = neverAnswered || !!pageUrl?.startsWith('chrome-error') || onSite;
           const unreachable = neverAnswered || head.includes('chrome-error://');
           const match = `${head}\n${text.slice(0, 2500)}`.match(BLOCK_PAGE);
           const record = {
@@ -486,11 +490,13 @@ async function blocked(opts: Record<string, string>) {
             reason: unreachable ? 'page did not load' : (match?.[0] ?? null),
             page: (neverAnswered ? started.match(/^Could not open .*$/m)![0] : head).slice(0, 200), textChars: text.length, at: new Date().toISOString(),
           };
-          save(outDir, file, record, opened ? null : `no page: ${(head || started).slice(0, 200)}`);
+          save(outDir, file, record, opened ? null : `not on ${siteHost}: ${(head || started).slice(0, 200)}`);
           console.log(`${lane} ${site.id} #${trial}: ${record.blocked ? `BLOCKED (${record.reason})` : 'loaded'} ${head.slice(0, 80)}`);
         } finally {
+          run?.(['done', '--task', task]);
           reap(id);
           chrome?.stop();
+          rmSync(join(RUNS, id), { recursive: true, force: true });
           if (chrome) rmSync(chrome.dir, { recursive: true, force: true });
         }
       }

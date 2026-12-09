@@ -4,9 +4,9 @@ How browser-cli compares with other browser tools for coding agents, measured as
 
 ## 2026-12-09: 20 sites that block bots, a fresh browser against your own
 
-Before an agent can do anything on a site, the site has to let its browser in. Most agent tools start a fresh headless browser, and many large sites turn those away. This run opened 20 such sites with browser-cli 0.2.24 (6f8bae8) in two browsers on the same home network and IP: a fresh headless Chrome for Testing 159.0.8154.6 with an empty user-data-dir, new for every load (the `fresh` lane, the kind of browser every tool gets in the task runs below), and a headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history (the `own` lane). Three loads per site per browser, 10 seconds to settle, no model. A load counts as blocked when the site never answered or the page is a bot wall. Records in [`bench/results/2026-12-09/blocked/`](../../bench/results/2026-12-09/blocked/); `bun bench/run.ts blocked` reruns it ([how](../../bench/README.md)).
+Before an agent can do anything on a site, the site has to let its browser in, and many large sites turn away a fresh headless browser. This run opened 20 such sites with browser-cli 0.2.24 (6f8bae8) in two browsers on the same home network: a fresh headless Chrome for Testing 159.0.8154.6 with an empty user-data-dir, new for every load (the `fresh` lane, the kind of browser every tool gets in the task runs below), and a headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history (the `own` lane). Three loads per site per browser, 10 seconds to settle, no model. A load counts as blocked when the page never loaded or is a bot wall; a load whose text came from a page on another site is set aside in `errors/` and run again (one was: an own-lane Walmart load read a Google tab). Records in [`bench/results/2026-12-09/blocked/`](../../bench/results/2026-12-09/blocked/); `bun bench/run.ts blocked` reruns it ([how](../../bench/README.md)).
 
-| | Sites loaded on every run | Page loads blocked |
+| | Sites loaded on every run | Page loads blocked or not loaded |
 |---|---:|---:|
 | Fresh headless Chrome | 6 of 20 | 42 of 60 |
 | **Your own browser** | **19 of 20** | **1 of 60** |
@@ -14,9 +14,9 @@ Before an agent can do anything on a site, the site has to let its browser in. M
 | Site | Fresh headless Chrome | Your own browser |
 |---|---|---|
 | Delta, American Airlines | blocked 3/3: "Access Denied" | loaded 3/3 |
-| United | blocked 3/3: no response within 30 s | loaded 3/3 |
+| United | did not load 3/3: `net::ERR_HTTP2_PROTOCOL_ERROR` | loaded 3/3 |
 | Ticketmaster | blocked 3/3: "Your Browsing Activity Has Been Paused" | loaded 3/3 |
-| StubHub, G2 | blocked 3/3: "Access temporarily restricted" | loaded 3/3 |
+| StubHub, G2 | blocked 3/3: "Access temporarily restricted", "Access is temporarily restricted" | loaded 3/3 |
 | Walmart, Target | blocked 3/3: "Robot or human?", "Press & hold" | loaded 3/3 |
 | Indeed | blocked 3/3: "Request Blocked" | loaded 3/3 |
 | Glassdoor, Crunchbase | blocked 3/3: "Just a moment..." | loaded 3/3 |
@@ -24,7 +24,7 @@ Before an agent can do anything on a site, the site has to let its browser in. M
 | Zillow | blocked 3/3: "Access to this page has been denied" | blocked 1/3, loaded 2/3 |
 | Southwest, Nike, Best Buy, Home Depot, Booking.com, Airbnb | loaded 3/3 | loaded 3/3 |
 
-What it does not show: that an agent finishes a task on these sites, only that the page it starts from opens. Home Depot showed the fresh browser an "Error Page" each time, which the grader counts as loaded because it is not a recognisable bot wall. The other tools in this page's tables can also attach to a browser you run (`BU_CDP_URL`, `AGENT_BROWSER_CDP`); what this measures is the browser, and browser-cli's default is the one you already use. Sites change their defences often, so these numbers hold for this date.
+What it does not show: that an agent finishes a task on these sites, only that the page it starts from opens. The grader is generous to the fresh browser: Home Depot showed it an "Error Page" each time and Best Buy a results page with about a tenth of the text the own browser got, and both count as loaded. The two lanes differ in more than one way (headless against headed, an empty profile against one with history and sign-ins, Linux against macOS), which is the difference between a browser an agent tool starts and the one you use; the run does not say which of those a site reacts to. The other tools in this page's tables can also attach to a browser you run (`BU_CDP_URL`, `AGENT_BROWSER_CDP`); browser-cli's default is the one you already use. Sites change their defences often, so these numbers hold for this date.
 
 ## 2026-11-27: browser-cli 0.2.18 against each tool's latest release
 

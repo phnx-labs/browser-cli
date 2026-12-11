@@ -21,7 +21,7 @@ Several agents at once, each in its own tabs. Chrome, Arc, Brave, Edge, Comet, D
 
 [Install](#install) · [Features](#features) · [Benchmark](#benchmark) · [How it compares](#how-it-compares) · [FAQ](#faq) · [Docs](#docs)
 
-[browser-cli.sh](https://browser-cli.sh/?ref=github) · [Why we open-sourced it](https://phoenix.so/blog/browser-cli?ref=github)
+[browser-cli.sh](https://browser-cli.sh/?ref=github) · [Why we open-sourced it](https://phoenix.so/blog/browser-cli?ref=github) · [Launching on Product Hunt, Dec 15](https://www.producthunt.com/products/browser-cli?launch=browser-cli)
 
 </div>
 

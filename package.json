@@ -38,11 +38,11 @@
     "@phnx-labs/browser-cli-win32-x64": "0.2.24"
   },
   "devDependencies": {
-    "@inquirer/prompts": "8.8.1",
+    "@inquirer/prompts": "9.0.0",
     "@phnx-labs/cli-docs": "0.1.1",
     "@phnx-labs/tui": "file:vendor/phnx-labs-tui-0.1.0.tgz",
     "@types/bun": "1.4.5",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/proper-lockfile": "4.1.4",
     "@types/ws": "8.18.2",
     "bun": "1.4.5",
@@ -50,7 +50,7 @@
     "commander": "15.1.0",
     "proper-lockfile": "4.1.2",
     "typescript": "7.0.2",
-    "ws": "8.23.0",
+    "ws": "8.23.1",
     "yaml": "2.9.1"
   }
 }

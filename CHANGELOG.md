@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.25
 
 - The browser skill no longer tells agents how to shape a shell command so Claude Code runs it without asking. Its tips for `evaluate` scripts stay, now as advice for scripts that read the same in any shell, and it says to tell the user when a command is refused or asks for approval instead of reshaping it. Snyk's audit on skills.sh rated the old wording a critical prompt-injection risk (E004).
 

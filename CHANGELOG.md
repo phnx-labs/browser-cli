@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Claude Code plugin (`skills/browser`) has its own `.claude-plugin/plugin.json` and a 512 px icon, so `claude plugin validate ./skills/browser` passes and the plugin can be submitted to Claude's plugin directory. Installing it from the `browser-cli` marketplace works as before.
+
 ## 0.2.25
 
 - The browser skill no longer tells agents how to shape a shell command so Claude Code runs it without asking. Its tips for `evaluate` scripts stay, now as advice for scripts that read the same in any shell, and it says to tell the user when a command is refused or asks for approval instead of reshaping it. Snyk's audit on skills.sh rated the old wording a critical prompt-injection risk (E004).

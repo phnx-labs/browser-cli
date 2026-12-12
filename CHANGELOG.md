@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The browser skill no longer tells agents how to shape a shell command so Claude Code runs it without asking. Its tips for `evaluate` scripts stay, now as advice for scripts that read the same in any shell, and it says to tell the user when a command is refused or asks for approval instead of reshaping it. Snyk's audit on skills.sh rated the old wording a critical prompt-injection risk (E004).
+
 ## 0.2.24
 
 - Native Arc takes `press Tab` and `press Escape`, from the background like `press Enter`. Tab sends the key to the focused element and, unless the page handles it, moves focus to the next field, button or link in tab order (positive `tabindex` first, skipping hidden, disabled and `tabindex=-1` elements, and unchecked radios in a group with a checked one); from an element Tab skips, such as a `tabindex=-1` target, it continues from that point in the page. Past the last one, or with focus inside a frame or shadow root, it fails and says so. Escape sends the key, which closes menus that listen for it, then hides the open popover or closes the open modal `<dialog>` unless its `cancel` event is cancelled; it always reports success, since a page's own Escape handling cannot be seen. With nothing focused, `press Enter` still fails without sending anything. Arc used to refuse both, and agents switched to `computer key`, which types into whatever app is in front. Shift+Tab and other keys are still refused.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Perplexity and Higgsfield site guides tell the agent to say that the person's prompt goes to that service and spends their credits, and to submit only after they say yes. A leftover comment in the Perplexity guide that described writing a snippet "so Claude Code runs it without asking" is gone. ClawHub's SkillSpector audit of Browser CLI 1.0.0 flagged both (four Medium findings).
 - The Claude Code plugin (`skills/browser`) has its own `.claude-plugin/plugin.json` and a 512 px icon, so `claude plugin validate ./skills/browser` passes and the plugin can be submitted to Claude's plugin directory. Installing it from the `browser-cli` marketplace works as before.
 
 ## 0.2.25

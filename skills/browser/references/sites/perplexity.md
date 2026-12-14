@@ -36,8 +36,9 @@ To force Computer mode, **submit from `/computer/tasks`, not from `/`**. Submitt
      .find(n => (n.textContent||"").trim().toLowerCase() === "dismiss all");
      if (el) el.click(); }
    ```
-4. **Click the composer textbox**, **type the query**, **click submit**, sleep 4s.
-5. **Verify mode** — `evaluate () => location.href` must return `/computer/tasks/<slug>`. If it returns `/search/<slug>`, you submitted from the wrong page. Retry from `/computer/tasks`.
+4. **Ask first.** Tell the person that the query, and anything from them it includes, goes to Perplexity and spends their credits, and submit only once they say yes. Leave out secrets and private data they did not ask you to send.
+5. **Click the composer textbox**, **type the query**, **click submit**, sleep 4s.
+6. **Verify mode** — `evaluate () => location.href` must return `/computer/tasks/<slug>`. If it returns `/search/<slug>`, you submitted from the wrong page. Retry from `/computer/tasks`.
 
 Save the resulting task URL — it's the persistent, shareable link.
 
@@ -107,7 +108,7 @@ Returns Cloudinary URLs — curl them directly.
 The report ships as an `.md` attachment. Click the document button to open the dialog, then extract:
 
 ```js
-// click the .md attachment button (no quotes inside braces, so Claude Code runs it without asking)
+// click the .md attachment button
 () => ((b) => b ? (b.click(), "clicked") : "not-found")(Array.from(document.querySelectorAll("button"))
   .find((n) => /\.md$|Document/.test(String(n.textContent).trim()) && n.querySelector("img,svg")))
 // after click, extract full text from the dialog

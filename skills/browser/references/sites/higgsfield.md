@@ -25,6 +25,8 @@ https://higgsfield.ai/ai/image?model=nano-banana-2
 
 Generate cost at these defaults: **10.8 credits** per click (2.7 × 4).
 
+**Ask before each Generate.** The prompt is sent to Higgsfield and every click spends the person's credits. Tell them the prompt and the cost, and click Generate only once they say yes. Leave out secrets and private data they did not ask you to send.
+
 ## The prompt input is a Lexical editor
 
 The prompt textbox has `data-lexical-editor="true"`. This means:

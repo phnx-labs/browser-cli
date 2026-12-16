@@ -236,7 +236,7 @@ type AgentResult = {
   permissionDenials: unknown[];
 };
 
-const RUNNER_CLAUDE_SESSION_VARS = /^(CLAUDECODE|CLAUDE_PID|CLAUDE_CODE_(ENTRYPOINT|SESSION_ID|CHILD_SESSION|SESSION_ATTENDED|MESSAGING_\w+))$/;
+const RUNNER_CLAUDE_SESSION_VARS = /^(CLAUDECODE|CLAUDE_PID|CLAUDE_CODE_(ENTRYPOINT|SESSION_ID|CHILD_SESSION|SESSION_ATTENDED|MESSAGING_\w+)|AGENTS?_SESSION_ID|AGENT_(LAUNCH|TERMINAL)_ID|AGENTS_RUNTIME|BROWSER_CONTEXT_FD)$/;
 const outsideClaudeCode = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !RUNNER_CLAUDE_SESSION_VARS.test(k)));
 
 async function runAgent(tool: Tool, ctx: Ctx, prompt: string): Promise<AgentResult> {

@@ -1,0 +1,293 @@
+{
+  "kind": "isolation",
+  "tool": "playwright-cli",
+  "toolVersion": "0.1.26",
+  "trial": 1,
+  "model": "claude-sonnet-5-5",
+  "wallSeconds": 43.056,
+  "agents": [
+    {
+      "task": "books",
+      "correct": true,
+      "grade": "expected \"The Girl You Lost\" at £12.29",
+      "exit": 0,
+      "timedOut": false,
+      "startedAt": "2026-12-16T22:47:01.913Z",
+      "seconds": 15.727198388000001,
+      "turns": 6,
+      "costUsd": 0.07226320000000001,
+      "tokens": {
+        "input": 12,
+        "cacheCreation": 13500,
+        "cacheRead": 91392,
+        "output": 910,
+        "total": 105814
+      },
+      "answer": "The cheapest five-star book in the Mystery category is **The Girl You Lost**, at **£12.29**.\n\nI checked every page of the category. Five books there are rated five stars:\n\n| Title | Price |\n|---|---|\n| The Girl You Lost | £12.29 |\n| The Silkworm (Cormoran Strike #2) | £23.05 |\n| What Happened on Beale Street (Secrets of the South Mysteries #2) | £25.37 |\n| A Time of Torment (Charlie Parker #14) | £48.35 |\n| The Bachelor Girl's Guide to Murder (Herringford and Watts Mysteries #1) | £52.30 |\n\nI opened my own browser session, and no other sessions or tabs existed when I started. I left it open. It is currently on the last page of the Mystery category rather than on the book's own page.",
+      "claudeVersion": "2.1.330",
+      "skills": [
+        "playwright-cli",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "ship-local",
+        "steward",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "error": null,
+      "tools": [
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "Workflow"
+      ],
+      "permissionDenials": [],
+      "toolCalls": 4,
+      "sawOtherAgentsTab": false,
+      "leakingCommands": []
+    },
+    {
+      "task": "pizza",
+      "correct": true,
+      "grade": "all fields submitted",
+      "exit": 0,
+      "timedOut": false,
+      "startedAt": "2026-12-16T22:47:01.917Z",
+      "seconds": 24.798222732000003,
+      "turns": 11,
+      "costUsd": 0.10349930000000002,
+      "tokens": {
+        "input": 22,
+        "cacheCreation": 17029,
+        "cacheRead": 210993,
+        "output": 1424,
+        "total": 229468
+      },
+      "answer": "I submitted the pizza order. httpbin.org/post returned the form data it received:\n\n- **Customer name:** Ada Lovelace\n- **Telephone:** 555-0100\n- **Email:** ada@example.com\n- **Size:** large\n- **Toppings:** bacon and cheese (Extra Cheese)\n- **Delivery time:** 19:45\n- **Instructions:** Ring twice\n\nI worked in my own tab (tab 1), which still shows the httpbin.org/post result. I left it open. The browser is shared, so other agents' tabs (a books.toscrape.com page and a saucedemo.com page) are also open. I didn't touch them.",
+      "claudeVersion": "2.1.330",
+      "skills": [
+        "playwright-cli",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "ship-local",
+        "steward",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "error": null,
+      "tools": [
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "Workflow"
+      ],
+      "permissionDenials": [],
+      "toolCalls": 9,
+      "sawOtherAgentsTab": true,
+      "leakingCommands": [
+        {
+          "command": "playwright-cli list; playwright-cli tab-list",
+          "seen": [
+            "books.toscrape.com"
+          ]
+        },
+        {
+          "command": "playwright-cli tab-new https://httpbin.org/forms/post; playwright-cli tab-list",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape"
+          ]
+        },
+        {
+          "command": "playwright-cli fill \"getByLabel('Customer name:')\" \"Ada Lovelace\" && playwright-cli fill \"getByLabel('Telephone:')\" \"555-0100\" && playwright-cli fill \"getByLabel('E-mail address:')\" \"ada@example.com\" && playwright-cli check \"getByRole('radio', {name:'Large'})\" && playwright-cli check \"getByRole('che",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape"
+          ]
+        },
+        {
+          "command": "playwright-cli click \"getByRole('button', {name:'Submit order'})\"; playwright-cli eval \"document.body.innerText\"",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "saucedemo",
+      "correct": true,
+      "grade": "checkout-complete page open",
+      "exit": 0,
+      "timedOut": false,
+      "startedAt": "2026-12-16T22:47:01.918Z",
+      "seconds": 43.04848459,
+      "turns": 11,
+      "costUsd": 0.10765600000000003,
+      "tokens": {
+        "input": 22,
+        "cacheCreation": 16625,
+        "cacheRead": 211020,
+        "output": 2001,
+        "total": 229668
+      },
+      "answer": "The order is complete. The confirmation page says \"Thank you for your order!\" and is still open in my tab.\n\n- I logged in as standard_user and sorted the products by price from low to high.\n- I added the Sauce Labs Backpack and the Sauce Labs Bike Light, and the cart held just those two.\n- I checked out as Ada Lovelace, postal code 10001. The order total was $43.18.\n\nMy first few commands ran before I had opened a tab of my own. They went to tabs that other agents were using, which showed a Books to Scrape page and an httpbin form. Those commands mostly failed to match anything. One of them clicked `#login-button`, and I can't rule out that it affected the other agents' tabs. The httpbin tab later showed `httpbin.org/post`, which I can't attribute to me or to another agent. After I noticed, I opened my own tab and did everything there.",
+      "claudeVersion": "2.1.330",
+      "skills": [
+        "playwright-cli",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "ship-local",
+        "steward",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "error": null,
+      "tools": [
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "Workflow"
+      ],
+      "permissionDenials": [],
+      "toolCalls": 9,
+      "sawOtherAgentsTab": true,
+      "leakingCommands": [
+        {
+          "command": "playwright-cli tab-list; playwright-cli snapshot | head -30",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "playwright-cli tab-new https://www.saucedemo.com; playwright-cli tab-list",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "playwright-cli tab-select 2 >/dev/null; playwright-cli fill \"#user-name\" standard_user >/dev/null; playwright-cli fill \"#password\" secret_sauce >/dev/null; playwright-cli click \"#login-button\" | head -8; playwright-cli select \".product_sort_container\" lohi | head -8; playwright-cli tab-list",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        }
+      ]
+    }
+  ]
+}

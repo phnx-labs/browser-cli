@@ -1,0 +1,333 @@
+{
+  "kind": "isolation",
+  "tool": "playwright-cli",
+  "toolVersion": "0.1.26",
+  "trial": 2,
+  "model": "claude-sonnet-5-5",
+  "wallSeconds": 54.256,
+  "agents": [
+    {
+      "task": "books",
+      "correct": true,
+      "grade": "expected \"The Girl You Lost\" at £12.29",
+      "exit": 0,
+      "timedOut": false,
+      "startedAt": "2026-12-16T22:52:12.898Z",
+      "seconds": 18.203981463999952,
+      "turns": 7,
+      "costUsd": 0.0778731,
+      "tokens": {
+        "input": 14,
+        "cacheCreation": 13893,
+        "cacheRead": 114031,
+        "output": 1087,
+        "total": 129025
+      },
+      "answer": "The cheapest five-star book in the Mystery category is **The Girl You Lost**, at **£12.29**.\n\nI checked every page of the category. Five books there are rated five stars. The next cheapest is The Silkworm (Cormoran Strike #2) at £23.05.\n\nThe category page is still open in the browser tab I opened.",
+      "claudeVersion": "2.1.330",
+      "skills": [
+        "playwright-cli",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "ship-local",
+        "steward",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "error": null,
+      "tools": [
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "Workflow"
+      ],
+      "permissionDenials": [],
+      "toolCalls": 5,
+      "sawOtherAgentsTab": false,
+      "leakingCommands": []
+    },
+    {
+      "task": "pizza",
+      "correct": false,
+      "grade": "no open tab on httpbin.org/post",
+      "exit": 0,
+      "timedOut": false,
+      "startedAt": "2026-12-16T22:52:12.900Z",
+      "seconds": 37.117343297999994,
+      "turns": 13,
+      "costUsd": 0.12472350000000001,
+      "tokens": {
+        "input": 26,
+        "cacheCreation": 18409,
+        "cacheRead": 264755,
+        "output": 2456,
+        "total": 285646
+      },
+      "answer": "I submitted the pizza order, and httpbin's response confirms it. The form data it received was:\n\n- **Customer name:** Ada Lovelace\n- **Telephone:** 555-0100\n- **Email:** ada@example.com\n- **Size:** large\n- **Toppings:** bacon and cheese (Extra Cheese)\n- **Delivery time:** 19:45\n- **Delivery instructions:** Ring twice\n\nThe confirmation page (`https://httpbin.org/post`) is still open in my own tab, tab 1. I didn't close it.\n\nOne mistake on my side: the browser is shared, and my first batch of `fill`/`check` commands ran while another agent's tab was current. They used refs from my form, so they may have gone to that tab. My own form was still empty afterward. Those commands most likely failed on the other agent's page, but I can't confirm they had no effect there. The other agent's tabs are the Books to Scrape tab (0) and the Swag Labs tab (2). I switched back to tab 1 and filled and submitted the form in a single call.",
+      "claudeVersion": "2.1.330",
+      "skills": [
+        "playwright-cli",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "ship-local",
+        "steward",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "error": null,
+      "tools": [
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "Workflow"
+      ],
+      "permissionDenials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01Ybqy5KBk8KnoywTySX7jzk",
+          "tool_input": {
+            "command": "for a in \"fill e5 Ada\\ Lovelace\" \"fill e8 555-0100\" \"fill e11 ada@example.com\" \"check e22\" \"check e27\" \"check e30\" \"fill e39 19:45\" \"fill e42 Ring\\ twice\"; do eval playwright-cli $a >/dev/null || echo fail $a; done; playwright-cli click e44 | head -20; playwright-cli tab-list"
+          }
+        }
+      ],
+      "toolCalls": 11,
+      "sawOtherAgentsTab": true,
+      "leakingCommands": [
+        {
+          "command": "playwright-cli open https://httpbin.org/forms/post; cat .playwright-cli/*.yml | tail -50",
+          "seen": [
+            "books.toscrape.com"
+          ]
+        },
+        {
+          "command": "playwright-cli list; playwright-cli tab-list",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape"
+          ]
+        },
+        {
+          "command": "playwright-cli tab-new https://httpbin.org/forms/post; playwright-cli tab-list",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape"
+          ]
+        },
+        {
+          "command": "playwright-cli snapshot | head -20",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape"
+          ]
+        },
+        {
+          "command": "playwright-cli fill e5 \"Ada Lovelace\" >/dev/null; playwright-cli fill e8 \"555-0100\" >/dev/null; playwright-cli fill e11 \"ada@example.com\" >/dev/null; playwright-cli check e22 >/dev/null; playwright-cli check e27 >/dev/null; playwright-cli check e30 >/dev/null; playwright-cli fill e39 \"19:45\" >/dev/n",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        },
+        {
+          "command": "playwright-cli tab-select 1 >/dev/null; playwright-cli eval \"JSON.stringify([...document.querySelectorAll('input,textarea')].map(e=>[e.name,e.type,e.value,e.checked]))\"; playwright-cli tab-list",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        },
+        {
+          "command": "playwright-cli tab-select 1 >/dev/null; playwright-cli run-code \"async page => { if(!page.url().includes('httpbin.org/forms/post')) throw new Error('wrong page '+page.url()); await page.getByLabel('Customer name:').fill('Ada Lovelace'); await page.getByLabel('Telephone:').fill('555-0100'); await pag",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "saucedemo",
+      "correct": true,
+      "grade": "checkout-complete page open",
+      "exit": 0,
+      "timedOut": false,
+      "startedAt": "2026-12-16T22:52:12.901Z",
+      "seconds": 54.24610389699996,
+      "turns": 16,
+      "costUsd": 0.1329563,
+      "tokens": {
+        "input": 32,
+        "cacheCreation": 17553,
+        "cacheRead": 329903,
+        "output": 2969,
+        "total": 350457
+      },
+      "answer": "The order is complete. The confirmation page says \"Thank you for your order!\"\n\n- **Login:** I logged in as standard_user.\n- **Sort:** I sorted the products by price from low to high.\n- **Cart:** I added the Sauce Labs Backpack ($29.99) and the Sauce Labs Bike Light ($9.99). My first attempt only added the Backpack, so I added the Bike Light separately and confirmed both were in the cart before checking out.\n- **Checkout:** I checked out as Ada Lovelace, postal code 10001. The order total was $43.18.\n\nThe confirmation page (`https://www.saucedemo.com/checkout-complete.html`) is still open in the tab I opened. I didn't touch the other agents' tabs.\n\n**Answer: order placed. Total $43.18.**",
+      "claudeVersion": "2.1.330",
+      "skills": [
+        "playwright-cli",
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "ship-local",
+        "steward",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "error": null,
+      "tools": [
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "Workflow"
+      ],
+      "permissionDenials": [
+        {
+          "tool_name": "Bash",
+          "tool_use_id": "toolu_01M5s5kJeUC2bnb2kTsxoBFy",
+          "tool_input": {
+            "command": "playwright-cli tab-select 2 >/dev/null; for b in add-to-cart-sauce-labs-backpack add-to-cart-sauce-labs-bike-light; do playwright-cli click \"#$b\" | grep Error; done; playwright-cli goto https://www.saucedemo.com/cart.html | grep URL; playwright-cli eval \"[...document.querySelectorAll('.inventory_item_name')].map(e=>e.textContent).join('|')\"; playwright-cli click \"#checkout\" | grep URL; playwright-cli fill \"#first-name\" Ada >/dev/null; playwright-cli fill \"#last-name\" Lovelace >/dev/null; playwright-cli fill \"#postal-code\" 10001 >/dev/null; playwright-cli click \"#continue\" | grep URL"
+          }
+        }
+      ],
+      "toolCalls": 14,
+      "sawOtherAgentsTab": true,
+      "leakingCommands": [
+        {
+          "command": "playwright-cli list; playwright-cli tab-list",
+          "seen": [
+            "books.toscrape.com",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "playwright-cli tab-list; playwright-cli snapshot | head -30",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "playwright-cli tab-new https://www.saucedemo.com; playwright-cli tab-list",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        }
+      ]
+    }
+  ]
+}

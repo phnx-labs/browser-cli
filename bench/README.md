@@ -4,7 +4,7 @@ Reruns the [benchmarks](../docs/benchmarks/README.md) (latest 2026-11-27): eight
 
 It follows the method of the [2026-10-19 runs](../docs/benchmarks/archive-2026-10-19.md), with every task prompt written down in [`tasks.json`](tasks.json). Those runs used an earlier script, so compare numbers within one date, not across dates.
 
-It needs Linux, Bun, uv (it installs Python 3.12 for the Python tools), Node with npm and npx, and a signed-in `claude`. It runs the four tools in the README's chart at the versions `bench/setup.sh` pins (`BROWSER_USE_VERSION`, `BROWSER_HARNESS_VERSION`, `AGENT_BROWSER_VERSION` and `CHROME_VERSION` override them).
+It needs Linux, Bun, uv (it installs Python 3.12 for the Python tools), Node with npm and npx, and a signed-in `claude`. It runs the four tools in the README's chart by default, and Playwright CLI (`playwright-cli`) and Playwright MCP (`playwright-mcp`) when `--tools` names them, at the versions `bench/setup.sh` pins (`BROWSER_USE_VERSION`, `BROWSER_HARNESS_VERSION`, `AGENT_BROWSER_VERSION`, `PLAYWRIGHT_CLI_VERSION`, `PLAYWRIGHT_MCP_VERSION` and `CHROME_VERSION` override them). Both Playwright tools attach to the same Chrome over CDP as the others (`PLAYWRIGHT_MCP_CDP_ENDPOINT`, and `--cdp-endpoint` for the MCP server). Playwright MCP runs as the run's only MCP server (`--mcp-config`, with `mcp__playwright-mcp` allowed and no Bash) and has no skill, since it ships none; Playwright CLI gets the skill its package ships.
 
 ```bash
 bash bench/setup.sh                    # installs dependencies, builds browser-cli into dist/, installs the other tools and Chrome for Testing into bench/.work, runs `check`

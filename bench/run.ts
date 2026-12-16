@@ -84,13 +84,18 @@ type Tool = {
   name: string;
   cmd: string;
   version: () => string;
-  skill: () => string;
+  skill?: () => string;
   env: (ctx: Ctx) => Record<string, string>;
   real: () => string;
   setup?: (ctx: Ctx, run: (args: string[]) => string) => void;
   probe: string;
   skillCommandShapes?: string[];
+  mcpArgs?: (ctx: Ctx) => string[];
 };
+
+const npmTool = (name: string) => join(TOOLS_DIR, name, 'node_modules');
+const npmVersion = (pkg: string, dir: string) => JSON.parse(readFileSync(join(npmTool(dir), pkg, 'package.json'), 'utf8')).version as string;
+const cdpUrl = (ctx: Ctx) => `http://127.0.0.1:${ctx.port}`;
 
 const venvBin = (venv: string, name: string) => join(TOOLS_DIR, venv, 'bin', name);
 const sitePackages = (venv: string) => {
@@ -147,6 +152,28 @@ const TOOLS: Record<string, Tool> = {
     env: (ctx) => ({ HOME: ctx.home, AGENT_BROWSER_CDP: String(ctx.port) }),
     probe: 'agent-browser open https://example.com/ && agent-browser get title',
   },
+  'playwright-cli': {
+    name: 'playwright-cli',
+    cmd: 'playwright-cli',
+    real: () => join(npmTool('playwright-cli'), '.bin', 'playwright-cli'),
+    version: () => npmVersion('@playwright/cli', 'playwright-cli'),
+    skill: () => join(npmTool('playwright-cli'), '@playwright', 'cli', 'skills', 'playwright-cli'),
+    env: (ctx) => ({ HOME: ctx.home, PLAYWRIGHT_MCP_CDP_ENDPOINT: cdpUrl(ctx) }),
+    setup: (ctx) => {
+      mkdirSync(join(ctx.home, '.playwright'), { recursive: true });
+      writeFileSync(join(ctx.home, '.playwright', 'cli.config.json'), JSON.stringify({ browser: { cdpEndpoint: cdpUrl(ctx) } }));
+    },
+    probe: 'playwright-cli open https://example.com/ && playwright-cli snapshot',
+  },
+  'playwright-mcp': {
+    name: 'playwright-mcp',
+    cmd: 'playwright-mcp',
+    real: () => join(npmTool('playwright-mcp'), '.bin', 'playwright-mcp'),
+    version: () => npmVersion('@playwright/mcp', 'playwright-mcp'),
+    env: (ctx) => ({ HOME: ctx.home }),
+    mcpArgs: (ctx) => ['--cdp-endpoint', cdpUrl(ctx)],
+    probe: 'mcp',
+  },
 };
 
 function pickTools(arg?: string): Tool[] {
@@ -168,9 +195,15 @@ function prepare(tool: Tool, id: string, port: number): Ctx {
     .map(([k, v]) => `export ${k}='${v.replace(/'/g, `'\\''`)}'`)
     .join('\n');
   writeFileSync(join(ctx.bin, tool.cmd), `#!/bin/sh\n${exports}\nexec '${tool.real()}' "$@"\n`, { mode: 0o755 });
-  const skillDir = join(dir, 'project', '.claude', 'skills', tool.cmd === 'browser' ? 'browser' : tool.name);
-  const skill = tool.skill();
-  cpSync(skill, skill.endsWith('.md') ? join(skillDir, 'SKILL.md') : skillDir, { recursive: true });
+  if (tool.skill) {
+    const skillDir = join(dir, 'project', '.claude', 'skills', tool.cmd === 'browser' ? 'browser' : tool.name);
+    const skill = tool.skill();
+    cpSync(skill, skill.endsWith('.md') ? join(skillDir, 'SKILL.md') : skillDir, { recursive: true });
+  }
+  if (tool.mcpArgs) {
+    const server = { command: join(ctx.bin, tool.cmd), args: tool.mcpArgs(ctx) };
+    writeFileSync(join(dir, 'mcp.json'), JSON.stringify({ mcpServers: { [tool.name]: server } }));
+  }
   tool.setup?.(ctx, (args) => sh([join(ctx.bin, tool.cmd), ...args]));
   return ctx;
 }
@@ -217,7 +250,8 @@ async function runAgent(tool: Tool, ctx: Ctx, prompt: string): Promise<AgentResu
       '--output-format', 'stream-json', '--verbose',
       '--setting-sources', 'project',
       '--strict-mcp-config',
-      '--allowedTools', `Bash(${tool.cmd}:*)`, ...(tool.skillCommandShapes ?? []), 'Skill',
+      ...(tool.mcpArgs ? ['--mcp-config', join(RUNS, ctx.id, 'mcp.json')] : []),
+      '--allowedTools', tool.mcpArgs ? `mcp__${tool.name}` : `Bash(${tool.cmd}:*)`, ...(tool.skillCommandShapes ?? []), 'Skill',
       '--disallowedTools', 'WebFetch', 'WebSearch', 'Task', 'Agent', 'Write', 'Edit', 'NotebookEdit',
       '--max-turns', '60',
     ],
@@ -417,6 +451,24 @@ async function isolation(opts: Record<string, string>) {
   }
 }
 
+async function mcpProbe(tool: Tool, ctx: Ctx): Promise<string> {
+  const proc = Bun.spawn([join(ctx.bin, tool.cmd), ...tool.mcpArgs!(ctx)], { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe' });
+  const send = (id: number, method: string, params: object) => proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
+  send(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'bench', version: '1' } });
+  send(2, 'tools/call', { name: 'browser_navigate', arguments: { url: 'https://example.com/' } });
+  proc.stdin.flush();
+  const reader = proc.stdout.getReader();
+  let out = '';
+  const end = Date.now() + 60_000;
+  while (!/"id":2/.test(out) && Date.now() < end) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    out += new TextDecoder().decode(value);
+  }
+  proc.kill('SIGKILL');
+  return out;
+}
+
 async function check(opts: Record<string, string>) {
   for (const tool of pickTools(opts.tools)) {
     const id = `c${Date.now().toString(36)}`;
@@ -424,7 +476,7 @@ async function check(opts: Record<string, string>) {
     try {
       chrome = await launchChrome(join(RUNS, `${id}-chrome`));
       const ctx = prepare(tool, id, chrome.port);
-      const out = sh(['bash', '-c', tool.probe], { PATH: `${ctx.bin}:${process.env.PATH}` });
+      const out = tool.mcpArgs ? await mcpProbe(tool, ctx) : sh(['bash', '-c', tool.probe], { PATH: `${ctx.bin}:${process.env.PATH}` });
       const pages = await openPages(chrome.port).catch((): Page[] => []);
       const ok = pages.some((p) => onSite(p.url, 'example.com') && /Example Domain/.test(p.title + p.text));
       console.log(`${tool.name} ${tool.version()}: ${ok ? 'ok' : 'FAILED'} (${chromeVersion()}, ${pages.length} open tab(s))`);

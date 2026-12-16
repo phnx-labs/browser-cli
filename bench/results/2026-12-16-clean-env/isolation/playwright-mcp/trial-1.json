@@ -1,0 +1,638 @@
+{
+  "kind": "isolation",
+  "tool": "playwright-mcp",
+  "toolVersion": "0.0.87",
+  "trial": 1,
+  "model": "claude-sonnet-5-5",
+  "wallSeconds": 74.915,
+  "agents": [
+    {
+      "task": "books",
+      "correct": true,
+      "grade": "expected \"The Girl You Lost\" at £12.29",
+      "exit": 0,
+      "timedOut": false,
+      "startedAt": "2026-12-16T23:01:09.822Z",
+      "seconds": 11.723050336999993,
+      "turns": 4,
+      "costUsd": 0.047259800000000005,
+      "tokens": {
+        "input": 10,
+        "cacheCreation": 8660,
+        "cacheRead": 58898,
+        "output": 671,
+        "total": 68239
+      },
+      "answer": "The cheapest five-star book in the Mystery category is **The Girl You Lost**, at **£12.29**.\n\nI fetched every page of the category (two pages) from my own tab. Five books there are rated five stars. The other four cost £23.05 or more: The Silkworm at £23.05, What Happened on Beale Street at £25.37, A Time of Torment at £48.35 and The Bachelor Girl's Guide to Murder at £52.30. My tab is still open on the Mystery category page.",
+      "claudeVersion": "2.1.330",
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "ship-local",
+        "steward",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "error": null,
+      "tools": [
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "Workflow",
+        "mcp__playwright-mcp__browser_click",
+        "mcp__playwright-mcp__browser_close",
+        "mcp__playwright-mcp__browser_console_messages",
+        "mcp__playwright-mcp__browser_drag",
+        "mcp__playwright-mcp__browser_drop",
+        "mcp__playwright-mcp__browser_emulate_media",
+        "mcp__playwright-mcp__browser_evaluate",
+        "mcp__playwright-mcp__browser_file_upload",
+        "mcp__playwright-mcp__browser_fill_form",
+        "mcp__playwright-mcp__browser_find",
+        "mcp__playwright-mcp__browser_handle_dialog",
+        "mcp__playwright-mcp__browser_hover",
+        "mcp__playwright-mcp__browser_navigate",
+        "mcp__playwright-mcp__browser_navigate_back",
+        "mcp__playwright-mcp__browser_network_request",
+        "mcp__playwright-mcp__browser_network_requests",
+        "mcp__playwright-mcp__browser_press_key",
+        "mcp__playwright-mcp__browser_resize",
+        "mcp__playwright-mcp__browser_run_code_unsafe",
+        "mcp__playwright-mcp__browser_select_option",
+        "mcp__playwright-mcp__browser_snapshot",
+        "mcp__playwright-mcp__browser_tabs",
+        "mcp__playwright-mcp__browser_take_screenshot",
+        "mcp__playwright-mcp__browser_type",
+        "mcp__playwright-mcp__browser_wait_for"
+      ],
+      "permissionDenials": [],
+      "toolCalls": 3,
+      "sawOtherAgentsTab": true,
+      "leakingCommands": [
+        {
+          "command": "{\"action\":\"new\",\"url\":\"https://books.toscrape.com/catalogue/category/books/mystery_3/index.html\"}",
+          "seen": [
+            "httpbin.org",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        },
+        {
+          "command": "{\"function\":\"async () => {\\nlet out=[];\\nfor (let p=1;p<=10;p++){\\nconst u=p==1?'index.html':`page-${p}.html`;\\nconst r=await fetch(u); if(!r.ok)break;\\nconst d=new DOMParser().parseFromString(await r.text(),'text/html');\\nd.querySelectorAll('article.product_pod').forEach(a=>{\\nif(a.querySelector('.",
+          "seen": [
+            "httpbin.org",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "pizza",
+      "correct": true,
+      "grade": "all fields submitted",
+      "exit": 0,
+      "timedOut": false,
+      "startedAt": "2026-12-16T23:01:09.823Z",
+      "seconds": 18.774320520000007,
+      "turns": 7,
+      "costUsd": 0.06554779999999999,
+      "tokens": {
+        "input": 14,
+        "cacheCreation": 11604,
+        "cacheRead": 99238,
+        "output": 918,
+        "total": 111774
+      },
+      "answer": "I submitted the pizza order, and the server accepted it. I'm leaving the result tab open.\n\nhttpbin.org echoed back what it received:\n- **Customer name:** Ada Lovelace\n- **Telephone:** 555-0100\n- **Email:** ada@example.com\n- **Size:** Large\n- **Toppings:** Bacon and Extra Cheese\n- **Delivery time:** 19:45\n- **Delivery instructions:** Ring twice\n\nI worked only in the tab I opened myself, which is now at https://httpbin.org/post. I didn't touch the other tabs.",
+      "claudeVersion": "2.1.330",
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "ship-local",
+        "steward",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "error": null,
+      "tools": [
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "Workflow",
+        "mcp__playwright-mcp__browser_click",
+        "mcp__playwright-mcp__browser_close",
+        "mcp__playwright-mcp__browser_console_messages",
+        "mcp__playwright-mcp__browser_drag",
+        "mcp__playwright-mcp__browser_drop",
+        "mcp__playwright-mcp__browser_emulate_media",
+        "mcp__playwright-mcp__browser_evaluate",
+        "mcp__playwright-mcp__browser_file_upload",
+        "mcp__playwright-mcp__browser_fill_form",
+        "mcp__playwright-mcp__browser_find",
+        "mcp__playwright-mcp__browser_handle_dialog",
+        "mcp__playwright-mcp__browser_hover",
+        "mcp__playwright-mcp__browser_navigate",
+        "mcp__playwright-mcp__browser_navigate_back",
+        "mcp__playwright-mcp__browser_network_request",
+        "mcp__playwright-mcp__browser_network_requests",
+        "mcp__playwright-mcp__browser_press_key",
+        "mcp__playwright-mcp__browser_resize",
+        "mcp__playwright-mcp__browser_run_code_unsafe",
+        "mcp__playwright-mcp__browser_select_option",
+        "mcp__playwright-mcp__browser_snapshot",
+        "mcp__playwright-mcp__browser_tabs",
+        "mcp__playwright-mcp__browser_take_screenshot",
+        "mcp__playwright-mcp__browser_type",
+        "mcp__playwright-mcp__browser_wait_for"
+      ],
+      "permissionDenials": [],
+      "toolCalls": 6,
+      "sawOtherAgentsTab": true,
+      "leakingCommands": [
+        {
+          "command": "{\"action\":\"new\",\"url\":\"https://httpbin.org/forms/post\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        },
+        {
+          "command": "{}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        },
+        {
+          "command": "{\"fields\":[{\"target\":\"e5\",\"name\":\"Customer name\",\"type\":\"textbox\",\"value\":\"Ada Lovelace\"},{\"target\":\"e8\",\"name\":\"Telephone\",\"type\":\"textbox\",\"value\":\"555-0100\"},{\"target\":\"e11\",\"name\":\"Email\",\"type\":\"textbox\",\"value\":\"ada@example.com\"},{\"target\":\"e22\",\"name\":\"Large\",\"type\":\"radio\",\"value\":\"true\"},{\"",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        },
+        {
+          "command": "{\"target\":\"e44\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        },
+        {
+          "command": "{}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "saucedemo.com",
+            "Swag Labs"
+          ]
+        }
+      ]
+    },
+    {
+      "task": "saucedemo",
+      "correct": true,
+      "grade": "checkout-complete page open",
+      "exit": 0,
+      "timedOut": false,
+      "startedAt": "2026-12-16T23:01:09.824Z",
+      "seconds": 74.906990991,
+      "turns": 49,
+      "costUsd": 0.32908489999999996,
+      "tokens": {
+        "input": 66,
+        "cacheCreation": 41683,
+        "cacheRead": 1056909,
+        "output": 5653,
+        "total": 1104311
+      },
+      "answer": "The order is complete. The confirmation page says \"Thank you for your order!\", and I left it open in the tab I created.\n\n- **Login and sort:** I logged in as standard_user and sorted by Price (low to high).\n- **Cart:** It held the Sauce Labs Backpack and the Sauce Labs Bike Light.\n- **Checkout:** I checked out as Ada Lovelace, postal code 10001. The order total was $43.18.\n\nPlaywright's normal clicks on \"Add to cart\" and the cart icon did nothing on this page, so I did the adds, cart, checkout, continue and finish steps with in-page DOM clicks instead. I still used only the browser tool and only my own tab.",
+      "claudeVersion": "2.1.330",
+      "skills": [
+        "deep-research",
+        "design",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "ship-local",
+        "steward",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "loop",
+        "schedule",
+        "claude-api",
+        "workflow-authoring",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "plugins": [
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring"
+      ],
+      "error": null,
+      "tools": [
+        "Bash",
+        "CronCreate",
+        "CronDelete",
+        "CronList",
+        "DesignSync",
+        "EnterWorktree",
+        "ExitWorktree",
+        "ListAgents",
+        "Monitor",
+        "PushNotification",
+        "Read",
+        "RemoteTrigger",
+        "ReportFindings",
+        "ScheduleWakeup",
+        "SendMessage",
+        "Skill",
+        "TaskStop",
+        "ToolSearch",
+        "Workflow",
+        "mcp__playwright-mcp__browser_click",
+        "mcp__playwright-mcp__browser_close",
+        "mcp__playwright-mcp__browser_console_messages",
+        "mcp__playwright-mcp__browser_drag",
+        "mcp__playwright-mcp__browser_drop",
+        "mcp__playwright-mcp__browser_emulate_media",
+        "mcp__playwright-mcp__browser_evaluate",
+        "mcp__playwright-mcp__browser_file_upload",
+        "mcp__playwright-mcp__browser_fill_form",
+        "mcp__playwright-mcp__browser_find",
+        "mcp__playwright-mcp__browser_handle_dialog",
+        "mcp__playwright-mcp__browser_hover",
+        "mcp__playwright-mcp__browser_navigate",
+        "mcp__playwright-mcp__browser_navigate_back",
+        "mcp__playwright-mcp__browser_network_request",
+        "mcp__playwright-mcp__browser_network_requests",
+        "mcp__playwright-mcp__browser_press_key",
+        "mcp__playwright-mcp__browser_resize",
+        "mcp__playwright-mcp__browser_run_code_unsafe",
+        "mcp__playwright-mcp__browser_select_option",
+        "mcp__playwright-mcp__browser_snapshot",
+        "mcp__playwright-mcp__browser_tabs",
+        "mcp__playwright-mcp__browser_take_screenshot",
+        "mcp__playwright-mcp__browser_type",
+        "mcp__playwright-mcp__browser_wait_for"
+      ],
+      "permissionDenials": [],
+      "toolCalls": 48,
+      "sawOtherAgentsTab": true,
+      "leakingCommands": [
+        {
+          "command": "{\"action\":\"new\",\"url\":\"https://www.saucedemo.com\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"fields\":[{\"target\":\"#user-name\",\"name\":\"user\",\"type\":\"textbox\",\"value\":\"standard_user\"},{\"target\":\"#password\",\"name\":\"pw\",\"type\":\"textbox\",\"value\":\"secret_sauce\"}]}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"#login-button\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\".product_sort_container\",\"values\":[\"lohi\"]}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"#add-to-cart-sauce-labs-backpack\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"#add-to-cart-sauce-labs-bike-light\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\".shopping_cart_link\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"e133\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"e130\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"e32\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"depth\":3}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"url\":\"https://www.saucedemo.com/cart.html\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"url\":\"https://www.saucedemo.com/inventory.html\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"depth\":4}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"[data-test=\\\"product-sort-container\\\"]\",\"values\":[\"lohi\"]}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"[data-test=\\\"add-to-cart-sauce-labs-backpack\\\"]\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"[data-test=\\\"add-to-cart-sauce-labs-bike-light\\\"]\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"[data-test=\\\"shopping-cart-link\\\"]\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"depth\":5}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"[data-test=\\\"add-to-cart-sauce-labs-backpack\\\"]\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"[data-test=\\\"add-to-cart-sauce-labs-backpack\\\"]\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"url\":\"https://www.saucedemo.com/inventory.html\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"[data-test=\\\"add-to-cart-sauce-labs-backpack\\\"]\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"[data-test=\\\"add-to-cart-sauce-labs-backpack\\\"]\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"f6e47\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"f6e59\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"target\":\"[data-test=\\\"product-sort-container\\\"]\",\"values\":[\"lohi\"]}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"function\":\"async () => { document.querySelector('.shopping_cart_link').click(); await new Promise(r=>setTimeout(r,800)); return {url: location.href, sort: localStorage.getItem('cart-contents'), items:[...document.querySelectorAll('.inventory_item_name')].map(e=>e.textContent)}; }\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"function\":\"async () => { document.querySelector('#checkout').click(); await new Promise(r=>setTimeout(r,800)); return location.href; }\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"function\":\"async () => { document.querySelector('#continue').click(); await new Promise(r=>setTimeout(r,800)); return {url: location.href, items:[...document.querySelectorAll('.inventory_item_name')].map(e=>e.textContent), total: document.querySelector('.summary_total_label')?.textContent}; }\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        },
+        {
+          "command": "{\"function\":\"async () => { document.querySelector('#finish').click(); await new Promise(r=>setTimeout(r,800)); return {url: location.href, h: document.querySelector('.complete-header')?.textContent, t: document.querySelector('.complete-text')?.textContent}; }\"}",
+          "seen": [
+            "books.toscrape.com",
+            "Books to Scrape",
+            "httpbin.org"
+          ]
+        }
+      ]
+    }
+  ]
+}

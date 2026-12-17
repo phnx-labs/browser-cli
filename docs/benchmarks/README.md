@@ -2,6 +2,41 @@
 
 How browser-cli compares with other browser tools for coding agents, measured as turns, wall time, tokens and cost per task, and which sites let an agent's browser in at all. Every number on this page comes from a record under [`bench/results/`](../../bench/results/), and [`bench/`](../../bench/README.md) reruns it.
 
+## 2026-12-16: browser-cli 0.2.26 against Playwright MCP and Playwright CLI
+
+The eight tasks and the several-agents test against Microsoft's two browser tools for agents, on Linux (yosemite-m1), Chrome for Testing 153.0.8010.36, Claude Sonnet 5.5 in Claude Code 2.1.330, two runs per task. browser-cli built from 45f79cb (0.2.26); [Playwright MCP 0.0.87](https://www.npmjs.com/package/@playwright/mcp/v/0.0.87) as the run's only MCP server (`--cdp-endpoint` to the bench's Chrome, no skill, since it ships none); [Playwright CLI 0.1.26](https://www.npmjs.com/package/@playwright/cli/v/0.1.26) with the skill its package ships (`PLAYWRIGHT_MCP_CDP_ENDPOINT`). Records in [`bench/results/2026-12-16/`](../../bench/results/2026-12-16/) and [`bench/results/2026-12-16-clean-env/`](../../bench/results/2026-12-16-clean-env/). Model spend reported by Claude Code: $4.56 for the tasks and first several-agents run, $2.90 for the rerun.
+
+### Eight graded web tasks
+
+| Tool | Correct | Seconds/task | Cost/task | Tokens/task | Turns/task |
+|---|---:|---:|---:|---:|---:|
+| **browser-cli 0.2.26** | 16/16 | **13.5** | **$0.0566** | **85k** | **5.50** |
+| Playwright MCP 0.0.87 | 16/16 | 14.5 | $0.0658 | 110k | 7.69 |
+| Playwright CLI 0.1.26 | 16/16 | 19.3 | $0.0771 | 112k | 6.06 |
+
+| Task | browser-cli | Playwright MCP | Playwright CLI |
+|---|---|---|---|
+| books | 5.5 turns, 12 s | 4.5 turns, 11 s | 5.0 turns, 14 s |
+| pizza | 5.5 turns, 13 s | 7.0 turns, 12 s | 6.5 turns, 16 s |
+| bun | 4.0 turns, 9 s | 4.0 turns, 9 s | 5.0 turns, 11 s |
+| saucedemo | 6.5 turns, 15 s | 14.5 turns, 18 s | 6.5 turns, 22 s |
+| laptops | 5.5 turns, 14 s | 5.0 turns, 16 s | 5.5 turns, 16 s |
+| demoblaze | 7.0 turns, 24 s | 16.0 turns, 26 s | 11.0 turns, 52 s |
+| instagram | 4.0 turns, 9 s | 4.0 turns, 9 s | 4.0 turns, 9 s |
+| wikipedia | 6.0 turns, 12 s | 6.5 turns, 14 s | 5.0 turns, 16 s |
+
+### Several agents, one browser
+
+Three trials per tool, in `2026-12-16-clean-env`:
+
+| Tool | Tasks solved | Runs that saw another agent's tab | Wall seconds per trial |
+|---|---:|---:|---:|
+| **browser-cli 0.2.26** | 9/9 | **0/9** | 100 |
+| Playwright MCP 0.0.87 | 8/9 | 9/9 | 68 |
+| Playwright CLI 0.1.26 | 9/9 | 8/9 | 119 |
+
+The first several-agents run that day (`2026-12-16/isolation`, two trials per tool) was started from inside an agents-cli session, and every agent inherited that session's `AGENT_SESSION_ID`. browser-cli reads it before `CLAUDE_CODE_SESSION_ID`, so it took the three agents for one session, and `browser start` listed the other agents' tasks: 6 of 6 runs saw another agent's task (Playwright MCP 6 of 6, Playwright CLI 4 of 6). The bench now removes the runner's session identity from each agent's environment (cabdedb), and the table above is that rerun. Both runs are kept. An agent that starts other agents passes them its session the same way, so browser-cli should prefer the nearest harness's session id.
+
 ## 2026-12-09: 20 sites that block bots, a fresh browser against your own
 
 Before an agent can do anything on a site, the site has to let its browser in, and many large sites turn away a fresh headless browser. This run opened 20 such sites with browser-cli 0.2.24 (6f8bae8) in two browsers on the same home network: a fresh headless Chrome for Testing 159.0.8154.6 with an empty user-data-dir, new for every load (the `fresh` lane, the kind of browser every tool gets in the task runs below), and a headed Google Chrome 158.0.8127.108 on macOS, an existing profile with its own history (the `own` lane). Three loads per site per browser, 10 seconds to settle, no model. A load counts as blocked when the page never loaded or is a bot wall; a load whose text came from a page on another site is set aside in `errors/` and run again (one was: an own-lane Walmart load read a Google tab). Records in [`bench/results/2026-12-09/blocked/`](../../bench/results/2026-12-09/blocked/); `bun bench/run.ts blocked` reruns it ([how](../../bench/README.md)).

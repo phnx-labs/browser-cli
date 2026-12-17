@@ -122,6 +122,12 @@ describe('resolveCallerIdentity', () => {
     })).toEqual({ actor: 'user', sessionId: 's1', launchId: 'l1' });
   });
 
+  it('keeps the launch id for a Codex thread, whose id agents-cli does not choose', () => {
+    expect(resolveCallerIdentity({
+      AGENT_SESSION_ID: 's1', AGENT_LAUNCH_ID: 'l1', CODEX_THREAD_ID: 'thread-1',
+    })).toEqual({ actor: 'user', sessionId: 'thread-1', launchId: 'l1' });
+  });
+
   it('gives an unidentified caller the generic actor and no ids', () => {
     expect(resolveCallerIdentity({})).toEqual({ actor: 'user' });
   });

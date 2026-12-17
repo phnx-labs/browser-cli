@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { resolveCallerIdentity } from '../browser/caller-identity.js';
-import { loadContext } from './context.js';
+import { CONTEXT_FD_ENV, loadContext } from './context.js';
 import { appendAction } from './session-store.js';
 import { getBrowserDaemonLogPath } from './state.js';
 
@@ -32,11 +32,13 @@ export function invocationId(): string {
 
 function sessionIdentity(env: NodeJS.ProcessEnv): { sessionId?: string; launchId?: string; actor?: string } {
   let ctx = null;
-  let caller: { sessionId?: string; launchId?: string } = {};
+  let caller: { sessionId?: string; launchId?: string };
   try {
     ctx = loadContext(env);
     caller = resolveCallerIdentity(env);
-  } catch { /* bookkeeping must not fail the verb */ }
+  } catch {
+    caller = resolveCallerIdentity({ ...env, [CONTEXT_FD_ENV]: undefined });
+  }
   return {
     sessionId: caller.sessionId,
     launchId: caller.launchId,

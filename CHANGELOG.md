@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.2.28
+
+- npm describes browser-cli as cheaper and taking fewer turns than Playwright MCP in a published benchmark, instead of "fastest of four tools": the Dec 16 run found it about as fast as Playwright MCP. The README opens with the three-agent demo and lists `npx skills add phnx-labs/browser-cli` first.
+
 ## 0.2.27
 
 - A Claude Code agent started by another agent inside an agents-cli session now gets its own browser tasks. It used to inherit the parent's launch id, so sibling agents saw each other's tabs and a bare page verb failed with "Multiple browser tasks for this session" (#122). Action records also name the agent's own session now. A Codex sub-agent still shares its parent's launch id.

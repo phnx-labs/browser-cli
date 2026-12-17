@@ -35,7 +35,7 @@ Three trials per tool, in `2026-12-16-clean-env`:
 | Playwright MCP 0.0.87 | 8/9 | 9/9 | 68 |
 | Playwright CLI 0.1.26 | 9/9 | 8/9 | 119 |
 
-Playwright CLI's skill documents named sessions (`-s=<name>`), but none of its agents used one, so all three drove its default session; a session per agent was not tested. One Playwright MCP agent's saucedemo run ended with an empty cart, and the record does not show why. browser-cli kept its agents apart but took the longest per trial after Playwright CLI.
+Playwright CLI's skill documents named sessions (`-s=<name>`), but none of its agents used one, so all three drove its default session; a session per agent was not tested. One Playwright MCP agent's saucedemo run ended with an empty cart, and the record does not show why. browser-cli's trials took 100 s, between Playwright MCP's 68 s and Playwright CLI's 119 s.
 
 The first several-agents run that day (`2026-12-16/isolation`, two trials per tool) was started from inside an agents-cli session, and every agent inherited that session's `AGENT_SESSION_ID`. browser-cli reads it before `CLAUDE_CODE_SESSION_ID`, so it took the three agents for one session, and `browser start` listed the other agents' tasks: 6 of 6 runs saw another agent's task (Playwright MCP 6 of 6, Playwright CLI 4 of 6). The bench now removes the runner's session identity from each agent's environment (cabdedb), and the table above is that rerun. Both runs are kept. An agent that starts other agents passes them its session the same way, so browser-cli should prefer the nearest harness's session id.
 

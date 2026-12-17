@@ -5,6 +5,9 @@
 **Your coding agent can use the browser you're already signed into.**<br>
 Several agents at once, each in its own tabs. Chrome, Arc, Brave, Edge, Comet, Dia, Firefox or the browser built into VS Code, on this machine or another one over SSH.
 
+<img src="docs/assets/three-agents.gif" alt="Three Claude Code agents work at once in one Brave window, each in its own tab: one finds the cheapest mystery book, one fills a pizza order form, one checks out two items. Each pane shows the agent's current browser command, then its answer." width="100%">
+  <br><sub>A real run on 2026-10-19, shown at 2×: three Claude Code agents, one browser, each in the tab its task owns.</sub>
+
 <a href="#supported-browsers"><img src="docs/assets/logos/chrome.png" width="32" height="32" alt="Chrome" title="Chrome"></a>&nbsp;
 <a href="#supported-browsers"><img src="docs/assets/logos/arc.png" width="32" height="32" alt="Arc" title="Arc"></a>&nbsp;
 <a href="#supported-browsers"><img src="docs/assets/logos/brave.png" width="32" height="32" alt="Brave" title="Brave"></a>&nbsp;
@@ -17,11 +20,12 @@ Several agents at once, each in its own tabs. Chrome, Arc, Brave, Edge, Comet, D
 
 [![npm](https://img.shields.io/npm/v/@phnx-labs/browser-cli?style=flat-square&color=C9A962&labelColor=0d1117)](https://www.npmjs.com/package/@phnx-labs/browser-cli)
 [![CI](https://img.shields.io/github/actions/workflow/status/phnx-labs/browser-cli/test.yml?branch=main&style=flat-square&label=tests&labelColor=0d1117)](https://github.com/phnx-labs/browser-cli/actions/workflows/test.yml)
+[![skills.sh](https://img.shields.io/badge/skills.sh-npx%20skills%20add%20phnx--labs%2Fbrowser--cli-555?style=flat-square&labelColor=0d1117)](https://skills.sh/phnx-labs/browser-cli)
 [![License](https://img.shields.io/badge/license-Apache--2.0-555?style=flat-square&labelColor=0d1117)](LICENSE)
 
 [Install](#install) · [Features](#features) · [Benchmark](#benchmark) · [How it compares](#how-it-compares) · [FAQ](#faq) · [Docs](#docs)
 
-[browser-cli.sh](https://browser-cli.sh/?ref=github) · [Why we open-sourced it](https://phoenix.so/blog/browser-cli?ref=github) · [Launching on Product Hunt, Dec 15](https://www.producthunt.com/products/browser-cli?launch=browser-cli)
+[browser-cli.sh](https://browser-cli.sh/?ref=github) · [Why we open-sourced it](https://phoenix.so/blog/browser-cli?ref=github)
 
 </div>
 
@@ -33,16 +37,12 @@ Agents usually get a fresh browser that is signed in to nothing, so they stop at
 
 **Measured, with every run published:** of 20 large sites (Delta, Ticketmaster, Walmart, Indeed, Expedia and more), a fresh headless Chrome failed to get in on 42 of 60 page loads, while browser-cli in a Chrome profile already in use, on the same network, failed on 1 of 60 (2026-12-09, [sites and block pages](docs/benchmarks/README.md#2026-12-09-20-sites-that-block-bots-a-fresh-browser-against-your-own)). Against Microsoft's Playwright MCP and Playwright CLI on the same eight tasks (2026-12-16), browser-cli was the cheapest ($0.057 per task, against $0.066 and $0.077) with the fewest turns, about as fast as Playwright MCP (13.5 s against 14.5 s; Playwright CLI 19.3 s), and with three agents in one browser none of its agents saw another's tab in 9 runs, against 9 of 9 and 8 of 9. On eight web tasks in Claude Code (2026-11-27, each tool's latest release), browser-cli 0.2.18 was the fastest (13.9 s per task) and cheapest ($0.056) of four tools, against 17.8 s and $0.061 for Browser Use, 20.6 s and $0.088 for agent-browser, and 27.8 s and $0.065 for browser-harness. [Benchmark](#benchmark)
 
-<p align="center">
-  <img src="docs/assets/three-agents.gif" alt="Three Claude Code agents work at once in one Brave window, each in its own tab: one finds the cheapest mystery book, one fills a pizza order form, one checks out two items. Each pane shows the agent's current browser command, then its answer." width="100%">
-  <br><sub>A real run on 2026-10-19, shown at 2×: three Claude Code agents, one browser, each in the tab its task owns.</sub>
-</p>
 
 ## Install
 
 ```sh
-npm install -g @phnx-labs/browser-cli
 npx skills add phnx-labs/browser-cli              # teaches your agents to use it
+npm install -g @phnx-labs/browser-cli
 browser profiles create work --browser chrome     # once: chrome, brave, edge, chromium, comet, dia or arc
 browser use work
 ```

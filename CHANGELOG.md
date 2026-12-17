@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.2.27
+
+- A Claude Code agent started by another agent inside an agents-cli session now gets its own browser tasks. It used to inherit the parent's launch id, so sibling agents saw each other's tabs and a bare page verb failed with "Multiple browser tasks for this session" (#122). Action records also name the agent's own session now. A Codex sub-agent still shares its parent's launch id.
+- The README and `docs/benchmarks` compare browser-cli 0.2.26 with Playwright MCP 0.0.87 and Playwright CLI 0.1.26 on the same 8 tasks: $0.057 per task against $0.066 and $0.077, and with three agents in one browser no agent saw another's tab (0 of 9, against 9 of 9 and 8 of 9). `bench/` runs both Playwright tools.
+
 ## 0.2.26
 
 - The Perplexity and Higgsfield site guides tell the agent to say that the person's prompt goes to that service and spends their credits, and to submit only after they say yes. A leftover comment in the Perplexity guide that described writing a snippet "so Claude Code runs it without asking" is gone. ClawHub's SkillSpector audit of Browser CLI 1.0.0 flagged both (four Medium findings).

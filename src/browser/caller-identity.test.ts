@@ -107,6 +107,21 @@ describe('resolveCallerIdentity', () => {
     expect(resolveCallerIdentity({ CODEX_THREAD_ID: 'thread-1', AGENT_SESSION_ID: 'agent-1' }).sessionId).toBe('thread-1');
   });
 
+  it('drops a launch id inherited by a harness another agent started (#122)', () => {
+    const child = (id: string) => resolveCallerIdentity({
+      AGENT_SESSION_ID: 'parent', AGENTS_SESSION_ID: 'parent', AGENT_LAUNCH_ID: 'parent-launch', CLAUDE_CODE_SESSION_ID: id,
+    });
+    expect(child('child-a')).toEqual({ actor: 'user', sessionId: 'child-a' });
+    const sibling = { sessionId: 'child-b' };
+    expect(taskMatchesCaller(sibling, child('child-a'))).toBe(false);
+  });
+
+  it('keeps the launch id when the harness session is the one Agents launched', () => {
+    expect(resolveCallerIdentity({
+      AGENT_SESSION_ID: 's1', AGENT_LAUNCH_ID: 'l1', CLAUDE_CODE_SESSION_ID: 's1',
+    })).toEqual({ actor: 'user', sessionId: 's1', launchId: 'l1' });
+  });
+
   it('gives an unidentified caller the generic actor and no ids', () => {
     expect(resolveCallerIdentity({})).toEqual({ actor: 'user' });
   });

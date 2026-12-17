@@ -11,20 +11,30 @@ export interface CallerIdentity {
   sessionId?: string;
 }
 
-function envSessionId(env: NodeJS.ProcessEnv): string | undefined {
-  return env.CODEX_THREAD_ID
-    || env.CLAUDE_CODE_SESSION_ID
-    || env.CLAUDE_SESSION_ID
-    || env.AGENTS_SESSION_ID
-    || env.AGENT_SESSION_ID
-    || env.AGENTS_RUN_ID
-    || undefined;
+function harnessSessionId(env: NodeJS.ProcessEnv): string | undefined {
+  return env.CODEX_THREAD_ID || env.CLAUDE_CODE_SESSION_ID || env.CLAUDE_SESSION_ID || undefined;
+}
+
+function agentsSessionId(env: NodeJS.ProcessEnv): string | undefined {
+  return env.AGENTS_SESSION_ID || env.AGENT_SESSION_ID || undefined;
+}
+
+/**
+ * Agents' launch id names the session the launcher started. A harness whose own session differs
+ * was started under it by another agent, and sharing the parent's launch id would hand it every
+ * sibling's tasks (#122).
+ */
+function envLaunchId(env: NodeJS.ProcessEnv): string | undefined {
+  const harness = harnessSessionId(env);
+  const launched = agentsSessionId(env);
+  if (harness && launched && harness !== launched) return undefined;
+  return env.AGENT_LAUNCH_ID || undefined;
 }
 
 export function resolveCallerIdentity(env: NodeJS.ProcessEnv = process.env): CallerIdentity {
   const session = loadContext(env)?.session;
-  const sessionId = session ? session.sessionId : envSessionId(env);
-  const launchId = session ? session.launchId : env.AGENT_LAUNCH_ID;
+  const sessionId = session ? session.sessionId : harnessSessionId(env) || agentsSessionId(env) || env.AGENTS_RUN_ID || undefined;
+  const launchId = session ? session.launchId : envLaunchId(env);
   return {
     actor: resolveActor(env).id,
     ...(sessionId ? { sessionId } : {}),

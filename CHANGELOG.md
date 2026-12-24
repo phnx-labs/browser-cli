@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Every profile of a Chromium store is driven through the one browser that holds it. Dia runs one process for all its profiles on one port, but each discovered `dia-<name>` profile got its own port, so with Dia open on 9335 `browser start --profile dia-icloud` failed with "a Dia already has that store open without remote debugging" on 9337. A profile pinned to a store now attaches to the port its running browser was started with (`--remote-debugging-port`), whatever port it declares, and opens its tab in its own profile: in the active window's profile through `Target.createTarget`, otherwise from a page already open in that profile, found by a probe tab's `chrome://version` path that is closed again. A profile that is not open in the running browser fails with `PROFILE_NOT_OPEN` and says to open it once from the browser's Window menu; it no longer opens the tab in whichever profile is in front. The same applies to Chrome, Brave and Edge profiles discovered from one store.
+
 ## 0.2.28
 
 - npm describes browser-cli as cheaper and taking fewer turns than Playwright MCP in a published benchmark, instead of "fastest of four tools": the Dec 16 run found it about as fast as Playwright MCP. The README opens with the three-agent demo and lists `npx skills add phnx-labs/browser-cli` first.

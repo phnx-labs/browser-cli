@@ -20,6 +20,8 @@ import {
   parseEndpointUrl,
 } from './profiles.js';
 import { killChrome, getRunningChromeInfo, launchBrowser, allocatePort } from './chrome.js';
+import { chromiumStoreDir } from './chromium-discovery.js';
+import { ProfileContexts, ProfileNotOpenError } from './profile-context.js';
 import { assertBrowserHomeReady, getBrowserServiceDir } from '../runtime/state.js';
 import { assertRemoteControlAllowedForRequest } from './remote-control.js';
 import { connectLocal } from './drivers/local.js';
@@ -361,6 +363,7 @@ interface BaseProfileConnection {
    * ports. */
   cleanup?: () => void;
   /** Check the transport before sending CDP commands; an absent backend means CDP. */
+  storeProfile?: { contexts: ProfileContexts; label: string };
 }
 
 interface CdpProfileConnection extends BaseProfileConnection {
@@ -400,6 +403,12 @@ function refuseCrossSiteUpload(node: RefNode, ref: number): void {
       ),
     );
   }
+}
+
+function storeProfileOf(cdp: CDPClient, profile: BrowserProfile): BaseProfileConnection['storeProfile'] {
+  if (!profile.userDataDir || !profile.profileDirectory || profile.electron) return undefined;
+  const dir = path.join(chromiumStoreDir(profile.browser, profile.userDataDir), profile.profileDirectory);
+  return { contexts: new ProfileContexts(cdp, dir), label: profile.label ?? `Profile "${profile.name}"` };
 }
 
 /** Narrow to CDP or throw the backend capability error. */
@@ -3976,6 +3985,7 @@ export class BrowserService {
           targetFilter: effectiveProfile.targetFilter,
           tasks,
           sessionCache: new Map(),
+          storeProfile: storeProfileOf(cdp, effectiveProfile),
         };
       } catch (err) {
         // A live PID without responsive CDP may be reused or stale; discard runtime files before
@@ -4012,6 +4022,7 @@ export class BrowserService {
         targetFilter: profile.targetFilter,
         tasks: conn.pid === 0 ? this.loadTaskState(key) : new Map(),
         sessionCache: new Map(),
+        storeProfile: storeProfileOf(conn.cdp, profile),
       };
     }
 
@@ -4187,6 +4198,11 @@ export class BrowserService {
     }
     // Firefox opens tabs through the BiDi driver, never Target.createTarget.
     requireCdp(conn, 'createTab');
+    if (conn.storeProfile && !params.newWindow) {
+      const created = await conn.storeProfile.contexts.createTab(params.url);
+      if (!created) throw new ProfileNotOpenError(conn.profile ?? '', conn.storeProfile.label, conn.browserType ?? 'browser');
+      return created;
+    }
     return (await conn.cdp.send('Target.createTarget', params)) as { targetId: string };
   }
 

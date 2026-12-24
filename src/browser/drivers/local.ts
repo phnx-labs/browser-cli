@@ -1,7 +1,7 @@
 import * as net from 'net';
 
 import { CDPClient, discoverBrowserWsUrl, verifyBrowserIdentity } from '../cdp.js';
-import { launchBrowser, getPortOccupant, getProcessUserDataDir, macAppName, storeOccupant, storeRelaunchCommand } from '../chrome.js';
+import { launchBrowser, getPortOccupant, getProcessDebugPort, getProcessUserDataDir, macAppName, storeOccupant, storeRelaunchCommand } from '../chrome.js';
 import { chromiumStoreDir } from '../chromium-discovery.js';
 import { parseEndpointUrl, isAttachOnlyProfile, resolveProfileDataDir, normalizeDataDir } from '../profiles.js';
 import type { BrowserProfile, ConnectionKey } from '../types.js';
@@ -157,6 +157,12 @@ function verifyEndpointOwnership(profile: BrowserProfile, port: number): void {
   }
 }
 
+function storeHolderPort(profile: BrowserProfile): number | null {
+  if (!profile.userDataDir) return null;
+  const holder = storeOccupant(chromiumStoreDir(profile.browser, profile.userDataDir));
+  return holder ? getProcessDebugPort(holder.pid) : null;
+}
+
 export async function connectLocal(
   endpoint: string,
   profile: BrowserProfile,
@@ -175,7 +181,7 @@ export async function connectLocal(
   // Share the parser with the SSH driver and the collision-detection code
   // path so `cdp://host:N` and `cdp://host?port=N` behave identically.
   const parsed = parseEndpointUrl(endpoint);
-  const port = parsed?.port ?? 9222;
+  const port = storeHolderPort(profile) ?? parsed?.port ?? 9222;
 
   // Refuse an SSH tunnel before speaking CDP: `verifyBrowserIdentity` cannot
   // tell a local browser from the far end of `ssh -L`, and a stale tunnel would

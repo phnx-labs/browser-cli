@@ -671,6 +671,21 @@ export function allocatePort(): number {
  * it to tell the owner's browser from a foreign process serving CDP on the same port.
  */
 export function getProcessUserDataDir(pid: number): string | null {
+  const cmdline = processCommandLine(pid);
+  return cmdline === null ? null : parseUserDataDirFromCommandLine(cmdline);
+}
+
+export function getProcessDebugPort(pid: number): number | null {
+  const cmdline = processCommandLine(pid);
+  return cmdline === null ? null : parseDebugPortFromCommandLine(cmdline);
+}
+
+export function parseDebugPortFromCommandLine(cmdline: string): number | null {
+  const port = Number(/(?:^|\s)--remote-debugging-port[=\s](\d+)(?=\s|$)/.exec(cmdline)?.[1]);
+  return Number.isInteger(port) && port > 0 && port < 65536 ? port : null;
+}
+
+function processCommandLine(pid: number): string | null {
   if (!pid || pid <= 0) return null;
   let cmdline = '';
   try {
@@ -693,7 +708,7 @@ export function getProcessUserDataDir(pid: number): string | null {
   } catch {
     return null;
   }
-  return parseUserDataDirFromCommandLine(cmdline);
+  return cmdline;
 }
 
 /**

@@ -18,6 +18,7 @@ import {
   extractConfiguredPort,
   resolveEndpoint,
   parseEndpointUrl,
+  notInUseError,
 } from './profiles.js';
 import { killChrome, getRunningChromeInfo, launchBrowser, allocatePort } from './chrome.js';
 import { assertBrowserHomeReady, getBrowserServiceDir } from '../runtime/state.js';
@@ -740,6 +741,7 @@ export class BrowserService {
       probe: opts.probe,
     });
     if (!routed.local) throw peerProfileError(profileName, routed.device);
+    if (routed.profile.notInUse) throw notInUseError(routed.profile);
     const composite = routed.key;
     const effectiveProfile: BrowserProfile = routed.profile;
 
@@ -6029,6 +6031,7 @@ export class BrowserService {
       probe: opts.probe,
     });
     if (!routed.local) throw peerProfileError(profileName, routed.device);
+    if (routed.profile.notInUse) throw notInUseError(routed.profile);
     const key = routed.key;
     const effectiveProfile: BrowserProfile = routed.profile;
 

@@ -27,6 +27,7 @@ import {
   normalizeDataDir,
   persistDiscoveredProfile,
   type EditableProfileFields,
+  notInUseError,
 } from '../browser/profiles.js';
 import { declaringDevices, migrateCentralBrowserProfiles, profileKind } from '../browser/registry.js';
 import type { BrowserProfileConfig } from '../runtime/types.js';
@@ -668,6 +669,10 @@ export async function runBrowserUse(
     console.error(`Profile "${selectedName}" not found.`);
     const all = await listProfiles();
     if (all.length > 0) console.error(`Available profiles: ${all.map((profile) => profile.name).join(', ')}`);
+    return false;
+  }
+  if (target.notInUse) {
+    console.error(notInUseError(target).message);
     return false;
   }
   await persistDiscoveredProfile(selectedName);
@@ -2047,11 +2052,7 @@ function registerTaskCommands(browser: Command): void {
         process.exit(1);
       }
       if (profile.notInUse) {
-        const why = profile.description ? ` ${profile.description}` : '';
-        console.error(
-          `Profile "${profileName}" is not in use.${why} ` +
-            `Its data is kept; \`browser profiles edit ${profileName} --in-use\` brings it back.`,
-        );
+        console.error(notInUseError(profile).message);
         process.exit(1);
       }
 

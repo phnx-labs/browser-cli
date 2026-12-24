@@ -73,6 +73,7 @@ export function profileFromDeclaration(
     endpoints: config.endpoints,
     defaultEndpoint: config.defaultEndpoint,
     launchPolicy: config.launchPolicy,
+    notInUse: config.notInUse,
     userDataDir: config.userDataDir,
     chrome: config.chrome,
     secrets: config.secrets,

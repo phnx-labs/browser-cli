@@ -115,12 +115,21 @@ it('logins --json emits one flat row per detected service, with its account, and
 it('a profile marked not in use keeps its data but leaves logins and is refused by start', async () => {
   await addProfile('old', 9414);
   writeCookies('old', [{ host: '.github.com', name: 'user_session' }]);
+  await browser('use', 'old');
   await browser('profiles', 'edit', 'old', '--not-in-use', '--description', 'Use new instead.');
 
   expect(JSON.parse(await browser('profiles', 'logins', '--json'))).toEqual([]);
   expect(await browser('profiles', 'logins')).toContain('old                 (not in use)');
   expect(await browser('profiles', 'list')).toContain('not in use: Use new instead.');
   await expect(browser('start', '--profile', 'old')).rejects.toThrow('Profile "old" is not in use. Use new instead.');
+  expect(await browser('profiles', 'view', 'old')).toContain('In use: no');
+  await expect(browser('navigate', 'about:blank')).rejects.toThrow('Profile "old" is not in use.');
+  await expect(browser('use', 'old')).rejects.toThrow('Profile "old" is not in use.');
+  await addProfile('fresh', 9415);
+  writeCookies('fresh', [{ host: '.example.com', name: 'session' }]);
+  await expect(browser('start', '--profile', 'fresh', '--url', 'https://github.com/')).rejects.toThrow(
+    'no profile on this machine has a github session.',
+  );
 
   await browser('profiles', 'edit', 'old', '--in-use');
   expect(JSON.parse(await browser('profiles', 'logins', '--json'))).toEqual([{ profile: 'old', service: 'github', account: '' }]);

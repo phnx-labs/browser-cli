@@ -670,6 +670,14 @@ export async function updateProfile(profile: BrowserProfile): Promise<void> {
   }));
 }
 
+export function notInUseError(profile: Pick<BrowserProfile, 'name' | 'description'>): Error {
+  const why = profile.description ? ` ${profile.description}` : '';
+  return new Error(
+    `Profile "${profile.name}" is not in use.${why} ` +
+      `Its data is kept; \`browser profiles edit ${profile.name} --in-use\` brings it back.`,
+  );
+}
+
 /** Editable settings exclude name and browser because they identify runtime state; use renameProfile
  * for renames. */
 export type EditableProfileFields = Partial<

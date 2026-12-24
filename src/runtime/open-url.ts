@@ -120,6 +120,7 @@ async function resolveViewer(opts: ShowOptions): Promise<'os' | { profile: strin
   const profile = resolved ? await getProfile(resolved) : null;
   if (!resolved || !profile) return { unusable: name, reason: 'not a configured profile' };
   if (profile.browser === 'firefox') return { unusable: resolved, reason: 'a headless-automation Firefox profile' };
+  if (profile.notInUse) return { unusable: resolved, reason: 'not in use' };
   return { profile: resolved };
 }
 

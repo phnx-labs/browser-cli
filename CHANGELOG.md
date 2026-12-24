@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- A profile can be kept but marked not in use: `browser profiles edit <name> --not-in-use --description "Use <other> instead."`, undone with `--in-use`. Its declaration and browser data stay as they are. `browser start` refuses it and prints the description, `profiles logins` and `--json` skip it (the table shows `(not in use)`), the "logged in elsewhere" hint at start no longer suggests it, and `profiles list` and `view` say so. Arc now opens only a "Thank you for using Arc" screen, so its 14 profiles on one Mac stayed in every login list and were suggested as the place a Google session was, while no agent could drive them.
+- A profile can be kept but marked not in use: `browser profiles edit <name> --not-in-use --description "Use <other> instead."`, undone with `--in-use`. Its declaration and browser data stay as they are. `browser start`, page verbs that start a task, the service's own start and `browser use` refuse it and print the description, `browser show` treats it as an unusable viewer and opens the OS browser, `profiles logins` and `--json` skip it (the table shows `(not in use)`), the "logged in elsewhere" hint at start no longer suggests it, and `profiles list` and `view` say so. Arc now opens only a "Thank you for using Arc" screen, so its 14 profiles on one Mac stayed in every login list and were suggested as the place a Google session was, while no agent could drive them.
 
 ## 0.2.28
 

@@ -117,21 +117,34 @@ export class ProfileContexts {
   private async openIn(context: string, url: string, background: boolean): Promise<string> {
     let created: string | undefined;
     try {
-      created = ((await this.cdp.send('Target.createTarget', { url, browserContextId: context, background })) as { targetId: string }).targetId;
+      created = ((await this.cdp.send('Target.createTarget', { url: 'about:blank', browserContextId: context, background })) as { targetId: string }).targetId;
     } catch {
       created = undefined;
     }
-    if (created) {
-      if ((await this.contextOf(created)) === context) return created;
+    if (created && (await this.contextOf(created)) !== context) {
       await this.close(created);
+      created = undefined;
     }
-    return this.openFrom(context, url);
+    const opened = created ?? (await this.openFrom(context));
+    if (url === 'about:blank') return opened;
+    try {
+      const { sessionId } = (await this.cdp.send('Target.attachToTarget', { targetId: opened, flatten: true })) as { sessionId: string };
+      await this.cdp.send('Page.navigate', { url }, sessionId);
+      await this.cdp.send('Target.detachFromTarget', { sessionId }).catch(() => undefined);
+      return opened;
+    } catch (error) {
+      await this.close(opened);
+      throw error;
+    }
   }
 
-  private async openFrom(context: string, url: string): Promise<string> {
-    const marker = `about:blank#browser-cli-${Math.random().toString(36).slice(2)}`;
-    const sources = (await this.pages()).filter((page) => page.browserContextId === context);
-    for (const source of sources) {
+  private async openFrom(context: string): Promise<string> {
+    const markers: string[] = [];
+    const deadline = Date.now() + 10_000;
+    for (const source of (await this.pages()).filter((page) => page.browserContextId === context)) {
+      if (Date.now() > deadline) break;
+      const marker = `about:blank#browser-cli-${Math.random().toString(36).slice(2)}`;
+      markers.push(marker);
       let sessionId: string | undefined;
       try {
         sessionId = ((await this.cdp.send('Target.attachToTarget', { targetId: source.targetId, flatten: true })) as { sessionId: string }).sessionId;
@@ -146,21 +159,20 @@ export class ProfileContexts {
         if (sessionId) await this.cdp.send('Target.detachFromTarget', { sessionId }).catch(() => undefined);
       }
       const opened = await this.awaitMarker(context, marker, 60);
-      if (!opened) continue;
-      if (url === 'about:blank') return opened;
-      try {
-        const attached = (await this.cdp.send('Target.attachToTarget', { targetId: opened, flatten: true })) as { sessionId: string };
-        await this.cdp.send('Page.navigate', { url }, attached.sessionId);
-        await this.cdp.send('Target.detachFromTarget', { sessionId: attached.sessionId }).catch(() => undefined);
+      if (opened) {
+        await this.closeMarkers(markers.slice(0, -1));
         return opened;
-      } catch (error) {
-        await this.close(opened);
-        throw error;
       }
     }
-    const late = await this.awaitMarker(context, marker, 1);
-    if (late) await this.close(late);
+    await this.closeMarkers(markers);
     throw new Error(`No page in browser context ${context} could open a tab`);
+  }
+
+  private async closeMarkers(markers: string[]): Promise<void> {
+    if (markers.length === 0) return;
+    for (const page of await this.pages()) {
+      if (markers.includes(page.url)) await this.close(page.targetId);
+    }
   }
 
   private async awaitMarker(context: string, marker: string, attempts: number): Promise<string | undefined> {

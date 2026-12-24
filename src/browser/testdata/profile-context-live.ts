@@ -4,6 +4,9 @@ import { CDPClient } from '../cdp.js';
 import { createServer } from 'node:net';
 import { storeHolderPort } from '../drivers/local.js';
 import { ProfileContexts } from '../profile-context.js';
+import { createProfile } from '../profiles.js';
+import { BrowserService } from '../service.js';
+import { connectionKey } from '../types.js';
 
 const directory = process.env.AGENTS_HOME!;
 const store = join(directory, 'chrome');
@@ -42,7 +45,25 @@ try {
   const other = await new ProfileContexts(cdp, join(store, 'Profile 7')).createTab('about:blank');
   assert.equal(other, null, 'a profile the browser has not loaded gets no tab');
   assert.equal(await settled(before + 1), before + 1, 'a failed lookup leaves no tab behind');
-  console.log('holder port: followed; default: tab opened; unloaded profile: refused; probes closed');
+  const { browserContextId } = await cdp.send('Target.createBrowserContext') as { browserContextId: string };
+  const { targetId: source } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId }) as { targetId: string };
+  const sibling = await (new ProfileContexts(cdp, join(store, 'Default')) as any).openFrom(browserContextId) as string;
+  const contextOf = async (id: string) => ((await cdp.send('Target.getTargets')) as { targetInfos: Array<{ targetId: string; browserContextId?: string; url: string }> })
+    .targetInfos.find((t) => t.targetId === id);
+  const landed = await contextOf(sibling);
+  assert.equal(landed?.browserContextId, browserContextId, 'window.open from a page of the context opens the tab in that context');
+  assert.match(landed!.url, /^about:blank#browser-cli-/);
+  const { sessionId } = await cdp.send('Target.attachToTarget', { targetId: sibling, flatten: true }) as { sessionId: string };
+  const opener = await cdp.send('Runtime.evaluate', { expression: 'window.opener === null', returnByValue: true }, sessionId) as { result: { value: boolean } };
+  assert.equal(opener.result.value, true, 'the task tab holds no handle to the page that opened it');
+  await cdp.send('Target.closeTarget', { targetId: sibling });
+  await cdp.send('Target.closeTarget', { targetId: source });
+  await createProfile({ name: 'pinned-restore', browser: 'chrome', endpoints: [`cdp://127.0.0.1:${fixed + 1}`], userDataDir: store, profileDirectory: 'Default' } as never);
+  const restored = await (new BrowserService() as any).attachRunningProfile(connectionKey('pinned-restore' as never, 'endpoint-0' as never), new Map());
+  assert.equal(restored?.port, fixed, 'a restored connection attaches to the store holder, not its declared 127.0.0.1 port');
+  assert.ok(restored?.storeProfile, 'a restored 127.0.0.1 connection keeps its profile pinning');
+  restored.cdp.close();
+  console.log('holder port: followed; default: tab opened; unloaded profile: refused; probes closed; openFrom: same context, no opener; restore: pinned');
 } finally {
   clearTimeout(deadline);
   cdp.close?.();

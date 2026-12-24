@@ -4793,7 +4793,7 @@ export class BrowserService {
         profile: bare,
         tasks,
         sessionCache: new Map(),
-        storeProfile: host === 'localhost' ? storeProfileOf(cdp, profile) : undefined,
+        storeProfile: resolved.target.startsWith('cdp:') ? storeProfileOf(cdp, profile) : undefined,
       };
       return conn;
     } catch {

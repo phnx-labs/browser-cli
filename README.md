@@ -2,7 +2,7 @@
 
 # browser-cli
 
-**Your coding agent can use the browser you're already signed into.**<br>
+**Browser automation for your coding agent, in the browser you're already signed into.**<br>
 Several agents at once, each in its own tabs. Chrome, Arc, Brave, Edge, Comet, Dia, Firefox or the browser built into VS Code, on this machine or another one over SSH.
 
 <img src="docs/assets/three-agents.gif" alt="Three Claude Code agents work at once in one Brave window, each in its own tab: one finds the cheapest mystery book, one fills a pizza order form, one checks out two items. Each pane shows the agent's current browser command, then its answer." width="100%">

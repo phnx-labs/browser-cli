@@ -11,12 +11,14 @@ const saved = {
   home: process.env.AGENTS_HOME,
   history: process.env.AGENTS_HISTORY_DIR,
   machine: process.env.AGENTS_SYNC_MACHINE_ID,
+  devices: process.env.AGENTS_DEVICES_DIR,
 };
 
 beforeAll(() => {
   process.env.AGENTS_HOME = HOME;
   process.env.AGENTS_HISTORY_DIR = path.join(HOME, '.history');
   process.env.AGENTS_SYNC_MACHINE_ID = HERE;
+  delete process.env.AGENTS_DEVICES_DIR;
 });
 
 afterAll(() => {
@@ -24,6 +26,7 @@ afterAll(() => {
     ['AGENTS_HOME', saved.home],
     ['AGENTS_HISTORY_DIR', saved.history],
     ['AGENTS_SYNC_MACHINE_ID', saved.machine],
+    ['AGENTS_DEVICES_DIR', saved.devices],
   ] as const) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;

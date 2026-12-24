@@ -128,7 +128,7 @@ export function getProfileSessionsDir(name: string, task: string): string {
   return path.join(getProfileRuntimeDir(name), 'sessions', task);
 }
 
-function configToProfile(
+export function configToProfile(
   name: string,
   config: BrowserProfileConfig,
   devices: string[] = [],

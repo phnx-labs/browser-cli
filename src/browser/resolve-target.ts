@@ -12,7 +12,7 @@ import {
   profileRegistry,
   type ProfileDeclaration,
 } from './registry.js';
-import { resolveEndpoint } from './profiles.js';
+import { configToProfile, resolveEndpoint } from './profiles.js';
 import {
   connectionKey,
   parseConnectionKey,
@@ -56,31 +56,6 @@ export function shouldForkProfile(
 ): boolean {
   if (kind === 'identity') return false;
   return Boolean(conn.electron && conn.tasks.size > 0);
-}
-
-export function profileFromDeclaration(
-  name: string,
-  declaration: ProfileDeclaration,
-): BrowserProfile {
-  const config = declaration.config;
-  return {
-    name,
-    description: config.description,
-    browser: config.browser,
-    binary: config.binary,
-    electron: config.electron,
-    targetFilter: config.targetFilter,
-    endpoints: config.endpoints,
-    defaultEndpoint: config.defaultEndpoint,
-    launchPolicy: config.launchPolicy,
-    notInUse: config.notInUse,
-    userDataDir: config.userDataDir,
-    chrome: config.chrome,
-    secrets: config.secrets,
-    viewport: config.viewport,
-    arc: config.arc,
-    firefox: config.firefox,
-  };
 }
 
 /** Runtime key: profile name plus the resolved device. Drops `@endpoint-N`. */
@@ -218,7 +193,7 @@ export function resolveBrowserTarget(
   const local = declarations.find((entry) => entry.device === here);
 
   if (local) {
-    const profile = profileFromDeclaration(name, local);
+    const profile = configToProfile(name, local.config, devices);
     const resolved = resolveEndpoint(profile, opts.endpointName);
     return {
       name,

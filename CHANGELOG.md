@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A profile can be kept but marked not in use: `browser profiles edit <name> --not-in-use --description "Use <other> instead."`, undone with `--in-use`. Its declaration and browser data stay as they are. `browser start` refuses it and prints the description, `profiles logins` and `--json` skip it (the table shows `(not in use)`), the "logged in elsewhere" hint at start no longer suggests it, and `profiles list` and `view` say so. Arc now opens only a "Thank you for using Arc" screen, so its 14 profiles on one Mac stayed in every login list and were suggested as the place a Google session was, while no agent could drive them.
+
 ## 0.2.28
 
 - npm describes browser-cli as cheaper and taking fewer turns than Playwright MCP in a published benchmark, instead of "fastest of four tools": the Dec 16 run found it about as fast as Playwright MCP. The README opens with the three-agent demo and lists `npx skills add phnx-labs/browser-cli` first.

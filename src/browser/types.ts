@@ -129,6 +129,7 @@ export interface BrowserProfile {
   /** Launch when needed, or attach-only with a relaunch hint if unavailable; Arc must never spawn a
    * rival instance. */
   launchPolicy?: 'attach-only' | 'launch';
+  notInUse?: boolean;
   /** Durable user-data directory used for ownership verification; resolve defaults through
    * resolveProfileDataDir. */
   userDataDir?: string;

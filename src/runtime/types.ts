@@ -7,6 +7,7 @@ export interface BrowserProfileConfig {
   endpoints: string[] | Record<string, { target: string; binary?: string; targetFilter?: string }>;
   defaultEndpoint?: string;
   launchPolicy?: 'attach-only' | 'launch';
+  notInUse?: boolean;
   userDataDir?: string;
   profileDirectory?: string;
   chrome?: {

@@ -1279,6 +1279,24 @@
               "negate": false
             },
             {
+              "flags": "--not-in-use",
+              "description": "Keep the profile and its data, but stop agents using it: start refuses it and login listings skip it. Say what replaces it with --description",
+              "long": "--not-in-use",
+              "required": false,
+              "optional": false,
+              "variadic": false,
+              "negate": false
+            },
+            {
+              "flags": "--in-use",
+              "description": "Undo --not-in-use",
+              "long": "--in-use",
+              "required": false,
+              "optional": false,
+              "variadic": false,
+              "negate": false
+            },
+            {
               "flags": "--json",
               "description": "Output machine-readable JSON",
               "long": "--json",

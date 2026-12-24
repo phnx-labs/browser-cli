@@ -835,6 +835,7 @@ function registerProfilesCommands(browser: Command): void {
       if (opts.json) {
         const rows: Array<{ profile: string; service: string | null; account: string | null; unread?: string }> = [];
         for (const p of allProfiles) {
+          if (p.notInUse) continue;
           const state = await loginsWithAccountsForProfile(p);
           if (state.unread) rows.push({ profile: p.name, service: null, account: null, unread: state.unread });
           for (const r of state.logins) {
@@ -851,6 +852,10 @@ function registerProfilesCommands(browser: Command): void {
       console.log('PROFILE'.padEnd(20) + 'SERVICE'.padEnd(12) + 'ACCOUNT'.padEnd(32) + 'CREDS');
       console.log('-'.repeat(80));
       for (const p of allProfiles) {
+        if (p.notInUse) {
+          console.log(p.name.padEnd(20) + '(not in use)');
+          continue;
+        }
         const state = await loginsWithAccountsForProfile(p);
         if (state.unread) {
           console.log(p.name.padEnd(20) + `(not read: ${state.unread})`);
@@ -1039,6 +1044,8 @@ function registerProfilesCommands(browser: Command): void {
     .option('--attach-only', 'Make this profile attach-only (never spawn a rival window)')
     .option('--launch', 'Undo attach-only: let agents launch the browser when nothing is serving CDP on the port')
     .option('--user-data-dir <path>', "Absolute durable --user-data-dir (pass '' to clear back to the default durable dir)")
+    .option('--not-in-use', 'Keep the profile and its data, but stop agents using it: start refuses it and login listings skip it. Say what replaces it with --description')
+    .option('--in-use', 'Undo --not-in-use')
     .option('--json', 'Output machine-readable JSON')
     .action(async (name: string, opts) => {
       // The browser type and the name are identity, not settings: both key the
@@ -1064,6 +1071,10 @@ function registerProfilesCommands(browser: Command): void {
         console.error('Pass either --attach-only or --launch, not both.');
         process.exit(1);
       }
+      if (opts.notInUse && opts.inUse) {
+        console.error('Pass either --not-in-use or --in-use, not both.');
+        process.exit(1);
+      }
       if (opts.userDataDir && !path.isAbsolute(String(opts.userDataDir))) {
         console.error('--user-data-dir must be an absolute path');
         process.exit(1);
@@ -1079,6 +1090,8 @@ function registerProfilesCommands(browser: Command): void {
       // the default launch behavior). commander leaves each undefined when unset.
       if (opts.attachOnly) patch.launchPolicy = 'attach-only';
       else if (opts.launch) patch.launchPolicy = undefined;
+      if (opts.notInUse) patch.notInUse = true;
+      else if (opts.inUse) patch.notInUse = undefined;
       // '' clears back to the default durable dir; any other value pins it.
       if (opts.userDataDir !== undefined) patch.userDataDir = opts.userDataDir || undefined;
       // commander maps --electron/--no-electron and --headless/--no-headless onto
@@ -1213,6 +1226,7 @@ function registerProfilesCommands(browser: Command): void {
 
       console.log(`Name: ${profile.name}`);
       console.log(`Browser: ${profile.browser}`);
+      if (profile.notInUse) console.log('In use: no (start refuses it; login listings skip it)');
       if (getConfiguredDefaultProfileName() === profile.name) {
         console.log('Default: yes (this machine — used by `browser start`)');
       }
@@ -2029,6 +2043,14 @@ function registerTaskCommands(browser: Command): void {
         }
         console.error(
           `Create one with: browser profiles create ${profileName} --browser <chrome|comet|dia|chromium|brave|edge|arc|custom>`
+        );
+        process.exit(1);
+      }
+      if (profile.notInUse) {
+        const why = profile.description ? ` ${profile.description}` : '';
+        console.error(
+          `Profile "${profileName}" is not in use.${why} ` +
+            `Its data is kept; \`browser profiles edit ${profileName} --in-use\` brings it back.`,
         );
         process.exit(1);
       }

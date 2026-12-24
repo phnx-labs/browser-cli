@@ -112,6 +112,20 @@ it('logins --json emits one flat row per detected service, with its account, and
   expect(table).toContain('idle                (not read: never launched on this machine)');
 }, 30_000);
 
+it('a profile marked not in use keeps its data but leaves logins and is refused by start', async () => {
+  await addProfile('old', 9414);
+  writeCookies('old', [{ host: '.github.com', name: 'user_session' }]);
+  await browser('profiles', 'edit', 'old', '--not-in-use', '--description', 'Use new instead.');
+
+  expect(JSON.parse(await browser('profiles', 'logins', '--json'))).toEqual([]);
+  expect(await browser('profiles', 'logins')).toContain('old                 (not in use)');
+  expect(await browser('profiles', 'list')).toContain('not in use: Use new instead.');
+  await expect(browser('start', '--profile', 'old')).rejects.toThrow('Profile "old" is not in use. Use new instead.');
+
+  await browser('profiles', 'edit', 'old', '--in-use');
+  expect(JSON.parse(await browser('profiles', 'logins', '--json'))).toEqual([{ profile: 'old', service: 'github', account: '' }]);
+}, 30_000);
+
 /** A browser user-data dir whose Local State lists `profiles` (dir → display name). */
 function writeLocalState(userDataDir: string, profiles: Record<string, string>): void {
   mkdirSync(userDataDir, { recursive: true });

@@ -144,6 +144,7 @@ function configToProfile(
     endpoints: config.endpoints,
     defaultEndpoint: config.defaultEndpoint,
     launchPolicy: config.launchPolicy,
+    notInUse: config.notInUse,
     userDataDir: config.userDataDir,
     profileDirectory: config.profileDirectory,
     chrome: config.chrome,
@@ -168,6 +169,7 @@ function profileToConfig(profile: BrowserProfile): BrowserProfileConfig {
   if (profile.targetFilter) config.targetFilter = profile.targetFilter;
   if (profile.defaultEndpoint) config.defaultEndpoint = profile.defaultEndpoint;
   if (profile.launchPolicy) config.launchPolicy = profile.launchPolicy;
+  if (profile.notInUse) config.notInUse = true;
   if (profile.userDataDir) config.userDataDir = profile.userDataDir;
   if (profile.profileDirectory) config.profileDirectory = profile.profileDirectory;
   if (profile.chrome) config.chrome = profile.chrome;
@@ -679,6 +681,7 @@ export type EditableProfileFields = Partial<
     | 'targetFilter'
     | 'endpoints'
     | 'launchPolicy'
+    | 'notInUse'
     | 'userDataDir'
     | 'chrome'
     | 'secrets'
@@ -909,7 +912,7 @@ export function formatProfilesTable(
       name: profile.name,
       browser: profile.browser || '-',
       where: profile.devices.join(', '),
-      description: profile.description ?? profile.label ?? '',
+      description: (profile.notInUse ? 'not in use: ' : '') + (profile.description ?? profile.label ?? ''),
       endpoints,
     };
   });

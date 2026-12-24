@@ -265,6 +265,7 @@ export async function profilesLoggedInto(service: string): Promise<string[]> {
   const profiles = await listProfiles();
   const out: string[] = [];
   for (const p of profiles) {
+    if (p.notInUse) continue;
     const stores = profileStores(p);
     if ('reason' in stores) continue;
     if (detectServices(readCookieRows(stores.cookies) ?? []).includes(service)) out.push(p.name);

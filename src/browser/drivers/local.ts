@@ -157,7 +157,7 @@ function verifyEndpointOwnership(profile: BrowserProfile, port: number): void {
   }
 }
 
-function storeHolderPort(profile: BrowserProfile): number | null {
+export function storeHolderPort(profile: BrowserProfile): number | null {
   if (!profile.userDataDir) return null;
   const holder = storeOccupant(chromiumStoreDir(profile.browser, profile.userDataDir));
   return holder ? getProcessDebugPort(holder.pid) : null;

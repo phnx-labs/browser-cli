@@ -27,7 +27,7 @@ test.skipIf(!chrome)('a store-pinned profile opens tabs only in its own loaded p
     ]);
     expect(error).toBe('');
     expect(code).toBe(0);
-    expect(output.trim()).toBe('default: tab opened; unloaded profile: refused; probes closed');
+    expect(output.trim()).toBe('holder port: followed; default: tab opened; unloaded profile: refused; probes closed');
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

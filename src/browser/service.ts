@@ -25,7 +25,7 @@ import { chromiumStoreDir } from './chromium-discovery.js';
 import { ProfileContexts, ProfileNotOpenError } from './profile-context.js';
 import { assertBrowserHomeReady, getBrowserServiceDir } from '../runtime/state.js';
 import { assertRemoteControlAllowedForRequest } from './remote-control.js';
-import { connectLocal } from './drivers/local.js';
+import { connectLocal, storeHolderPort } from './drivers/local.js';
 import { connectSSH } from './drivers/ssh.js';
 import {
   adoptLegacyRuntimeIfLocal,
@@ -4730,7 +4730,7 @@ export class BrowserService {
 
     const existingInfo = getRunningChromeInfo(key);
     const parsed = parseEndpointUrl(resolved.target);
-    const port = existingInfo?.port ?? parsed?.port;
+    const port = (resolved.target.startsWith('cdp:') ? storeHolderPort(profile) : null) ?? existingInfo?.port ?? parsed?.port;
     if (port === undefined) return null;
     const host = parsed?.host && parsed.host !== 'localhost' ? parsed.host : 'localhost';
 
@@ -4793,6 +4793,7 @@ export class BrowserService {
         profile: bare,
         tasks,
         sessionCache: new Map(),
+        storeProfile: host === 'localhost' ? storeProfileOf(cdp, profile) : undefined,
       };
       return conn;
     } catch {
@@ -6094,7 +6095,10 @@ export class BrowserService {
         const { targetInfos } = (await conn.cdp.send('Target.getTargets')) as {
           targetInfos: Array<{ targetId: string; type: string; url: string }>;
         };
-        const match = this.findViewerTab(conn, url, targetInfos);
+        const context = conn.storeProfile ? await conn.storeProfile.contexts.contextId() : undefined;
+        const match = this.findViewerTab(conn, url, conn.storeProfile
+          ? targetInfos.filter((target) => context && (target as { browserContextId?: string }).browserContextId === context)
+          : targetInfos);
         if (match) {
           const sessionId = await this.getSessionId(conn, match.targetId);
           // A task may have claimed the tab while the session attached; then it is the task's, not ours.

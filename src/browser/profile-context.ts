@@ -17,6 +17,16 @@ function realPath(dir: string): string {
   }
 }
 
+function within<T>(promise: Promise<T>, ms: number, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what} did not answer within ${ms} ms`)), ms);
+  });
+  return Promise.race([promise, expired]).finally(() => clearTimeout(timer));
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export class ProfileNotOpenError extends Error {
   readonly code = 'PROFILE_NOT_OPEN';
   constructor(profile: string, label: string, browser: string) {
@@ -29,10 +39,6 @@ export class ProfileNotOpenError extends Error {
   }
 }
 
-/**
- * One browser serves every profile of its store; `Target.createTarget` reaches only the active
- * window's profile, so a loaded profile's context is found by a probe tab's chrome://version.
- */
 export class ProfileContexts {
   private readonly paths = new Map<string, string>();
 
@@ -41,24 +47,26 @@ export class ProfileContexts {
     private readonly profileDir: string,
   ) {}
 
-  async createTab(url: string): Promise<{ targetId: string } | null> {
+  async contextId(): Promise<string | null> {
     const wanted = realPath(this.profileDir);
     const { defaultBrowserContextId } = (await this.cdp.send('Target.getBrowserContexts')) as {
       defaultBrowserContextId?: string;
     };
-    const pages = await this.pages();
-    const contexts = [...new Set(pages.map((page) => page.browserContextId).filter((id): id is string => !!id))];
+    const contexts = [...new Set((await this.pages()).map((page) => page.browserContextId).filter((id): id is string => !!id))];
     if (defaultBrowserContextId && !contexts.includes(defaultBrowserContextId)) contexts.unshift(defaultBrowserContextId);
-    contexts.sort((a, b) => Number(b === defaultBrowserContextId) - Number(a === defaultBrowserContextId));
     for (const context of contexts) {
-      const known = this.paths.get(context) ?? (await this.probe(context, context === defaultBrowserContextId));
-      if (known !== wanted) continue;
-      if (context === defaultBrowserContextId) {
-        return (await this.cdp.send('Target.createTarget', { url })) as { targetId: string };
-      }
-      return { targetId: await this.openFrom(context, url) };
+      if (this.paths.get(context) === wanted) return context;
+    }
+    for (const context of contexts) {
+      if (this.paths.has(context)) continue;
+      if ((await this.probe(context)) === wanted) return context;
     }
     return null;
+  }
+
+  async createTab(url: string): Promise<{ targetId: string } | null> {
+    const context = await this.contextId();
+    return context ? { targetId: await this.openIn(context, url, false) } : null;
   }
 
   private async pages(): Promise<PageTarget[]> {
@@ -66,12 +74,18 @@ export class ProfileContexts {
     return targetInfos.filter((target) => target.type === 'page');
   }
 
-  private async probe(context: string, isDefault: boolean): Promise<string | undefined> {
+  private async contextOf(targetId: string): Promise<string | undefined> {
+    return (await this.pages()).find((page) => page.targetId === targetId)?.browserContextId;
+  }
+
+  private async close(targetId: string): Promise<void> {
+    await this.cdp.send('Target.closeTarget', { targetId }).catch(() => undefined);
+  }
+
+  private async probe(context: string): Promise<string | undefined> {
     let targetId: string;
     try {
-      targetId = isDefault
-        ? ((await this.cdp.send('Target.createTarget', { url: 'about:blank', background: true })) as { targetId: string }).targetId
-        : await this.openFrom(context, 'about:blank');
+      targetId = await this.openIn(context, 'about:blank', true);
     } catch {
       return undefined;
     }
@@ -79,10 +93,10 @@ export class ProfileContexts {
       const { sessionId } = (await this.cdp.send('Target.attachToTarget', { targetId, flatten: true })) as { sessionId: string };
       await this.cdp.send('Page.navigate', { url: 'chrome://version' }, sessionId);
       for (let attempt = 0; attempt < 40; attempt++) {
-        const read = (await this.cdp.send(
-          'Runtime.evaluate',
-          { expression: "document.getElementById('profile_path')?.innerText ?? ''", returnByValue: true },
-          sessionId,
+        const read = (await within(
+          this.cdp.send('Runtime.evaluate', { expression: "document.getElementById('profile_path')?.innerText ?? ''", returnByValue: true }, sessionId),
+          2000,
+          'chrome://version',
         )) as { result?: { value?: string } };
         const value = read.result?.value?.trim();
         if (value) {
@@ -90,44 +104,71 @@ export class ProfileContexts {
           this.paths.set(context, resolved);
           return resolved;
         }
-        await new Promise((resolve) => setTimeout(resolve, 50));
+        await sleep(50);
       }
       return undefined;
+    } catch {
+      return undefined;
     } finally {
-      await this.cdp.send('Target.closeTarget', { targetId }).catch(() => undefined);
+      await this.close(targetId);
     }
   }
 
-  private async openFrom(context: string, url: string): Promise<string> {
-    const source = (await this.pages()).find((page) => page.browserContextId === context);
-    if (!source) throw new Error(`No page is open in browser context ${context}`);
-    const marker = `about:blank#browser-cli-${Math.random().toString(36).slice(2)}`;
-    const { sessionId } = (await this.cdp.send('Target.attachToTarget', { targetId: source.targetId, flatten: true })) as {
-      sessionId: string;
-    };
+  private async openIn(context: string, url: string, background: boolean): Promise<string> {
+    let created: string | undefined;
     try {
-      await this.cdp.send(
-        'Runtime.evaluate',
-        { expression: `void window.open(${JSON.stringify(marker)}, '_blank')`, userGesture: true },
-        sessionId,
-      );
-    } finally {
-      await this.cdp.send('Target.detachFromTarget', { sessionId }).catch(() => undefined);
+      created = ((await this.cdp.send('Target.createTarget', { url, browserContextId: context, background })) as { targetId: string }).targetId;
+    } catch {
+      created = undefined;
     }
-    for (let attempt = 0; attempt < 60; attempt++) {
-      const opened = (await this.pages()).find((page) => page.url === marker && page.browserContextId === context);
-      if (opened) {
-        if (url !== 'about:blank') {
-          const attached = (await this.cdp.send('Target.attachToTarget', { targetId: opened.targetId, flatten: true })) as {
-            sessionId: string;
-          };
-          await this.cdp.send('Page.navigate', { url }, attached.sessionId);
-          await this.cdp.send('Target.detachFromTarget', { sessionId: attached.sessionId }).catch(() => undefined);
-        }
-        return opened.targetId;
+    if (created) {
+      if ((await this.contextOf(created)) === context) return created;
+      await this.close(created);
+    }
+    return this.openFrom(context, url);
+  }
+
+  private async openFrom(context: string, url: string): Promise<string> {
+    const marker = `about:blank#browser-cli-${Math.random().toString(36).slice(2)}`;
+    const sources = (await this.pages()).filter((page) => page.browserContextId === context);
+    for (const source of sources) {
+      let sessionId: string | undefined;
+      try {
+        sessionId = ((await this.cdp.send('Target.attachToTarget', { targetId: source.targetId, flatten: true })) as { sessionId: string }).sessionId;
+        await within(
+          this.cdp.send('Runtime.evaluate', { expression: `void window.open(${JSON.stringify(marker)}, '_blank', 'noopener')`, userGesture: true }, sessionId),
+          2000,
+          'window.open',
+        );
+      } catch {
+        continue;
+      } finally {
+        if (sessionId) await this.cdp.send('Target.detachFromTarget', { sessionId }).catch(() => undefined);
       }
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      const opened = await this.awaitMarker(context, marker, 60);
+      if (!opened) continue;
+      if (url === 'about:blank') return opened;
+      try {
+        const attached = (await this.cdp.send('Target.attachToTarget', { targetId: opened, flatten: true })) as { sessionId: string };
+        await this.cdp.send('Page.navigate', { url }, attached.sessionId);
+        await this.cdp.send('Target.detachFromTarget', { sessionId: attached.sessionId }).catch(() => undefined);
+        return opened;
+      } catch (error) {
+        await this.close(opened);
+        throw error;
+      }
     }
-    throw new Error(`The tab opened in browser context ${context} never appeared`);
+    const late = await this.awaitMarker(context, marker, 1);
+    if (late) await this.close(late);
+    throw new Error(`No page in browser context ${context} could open a tab`);
+  }
+
+  private async awaitMarker(context: string, marker: string, attempts: number): Promise<string | undefined> {
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      const opened = (await this.pages()).find((page) => page.url === marker && page.browserContextId === context);
+      if (opened) return opened.targetId;
+      if (attempt < attempts - 1) await sleep(50);
+    }
+    return undefined;
   }
 }

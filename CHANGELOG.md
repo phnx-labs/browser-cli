@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.30
+
 - A Dia or Comet profile other than the one in the front window opens its tab in its own profile. 0.2.29 still opened `browser start --profile dia-gmail` in Dia's Work profile, signed in as the Work account, and `browser show` with such a profile looked for its tab in any profile: the profile a start or show resolves (`resolveBrowserTarget`) was built by a second copy of the declaration-to-profile mapping that dropped `profileDirectory`, so those calls skipped the store routing and the tab went to `Target.createTarget`'s default context. A connection restored after a service restart was not affected. Start and show now build the profile with the mapping `profiles list` uses, so launching a closed Dia or Comet for such a profile also passes its `--profile-directory`.
 
 ## 0.2.29
